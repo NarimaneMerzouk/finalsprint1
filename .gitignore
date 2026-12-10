@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+api/.env
+api/.env.*
+!api/.env.example
+api/node_modules/
+.dart_tool/
+build/
+
+**/ephemeral/
+**/.gradle/
+
+**/ephemeral/
+**/.gradle/

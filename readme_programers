@@ -1,0 +1,55 @@
+the commons folder is for shared styles
+the screens is where all the screens lay except for  main
+the assets is where the pictures and the icons lay 
+services for the api's (singleton factory etc) 
+when you want a connection just import the singleton class 
+and use it 
+scrolling between pages will be by one tool through the project (named or unamed ) 
+to be agreed on 
+
+if you do any decision or convention edit it with full desciption here
+
+ for the colors make sure to use the exacts references to be desided latter 
+ we will make all the styles in the commons folder , and just import them 
+ 
+avoid working in the same file at the real time to avoid complications 
+dont code on the screen that your not respensible for without alarming their owner 
+
+do back up after you finish your work eatch day
+if you find your self in need to any dependency or package install it and note it in progress file
+enjoy coding muah ;>
+
+
+amina screens
+-respesible for styling font color 
+-icons and logo footer appbar 
+-1-log in  (function isemailverified always return true for now)
+-6 publier un service
+-11 laisser un avie 
+-12 profile
+
+
+
+
+dhoha screens
+-singleton
+-backend db connections
+-3/4 accueille /filtre 
+ 
+-9 chat 
+-2 fiche prestataire
+
+narimane screens
+-db
+-5 enoyeee une demand 
+-7/8 mes demandes
+-notification
+-10 montant and coltures
+
+
+
+
+
+
+
+to be implemented :what is mentioned in version 1 of project specification 

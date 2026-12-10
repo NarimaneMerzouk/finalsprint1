@@ -1,0 +1,29 @@
+screens :
+amina files        ||  to use? || finished? || tested?
+-styling done 
+-login done 
+-
+-
+dhoha files
+-
+-
+-
+-
+narimane files
+-notifiaction.dart done but not linked to topbar
+Mesdemande.dart (page 7 and 8) done
+
+envoyer_unedemnad.dart done
+cloture_montanfinal.dart  done 
+-
+-
+
+
+instlations:
+- Added API dependency `firebase-admin` for server-side FCM delivery.
+- Configure `FIREBASE_SERVICE_ACCOUNT_JSON` on the API server before sending pushes.
+
+
+db:
+
+shared prefrence:

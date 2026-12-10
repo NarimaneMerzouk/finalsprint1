@@ -1,0 +1,311 @@
+{
+  "@@locale": "fr",
+  "navHome": "Accueil",
+  "navExplore": "Explorer",
+  "navRequests": "Demandes",
+  "navProfile": "Profil",
+  "loginTitle": "Bon retour !",
+  "loginSubtitle": "Connectez-vous pour retrouver les artisans près de chez vous.",
+  "language": "Langue",
+  "signUpTitle": "Bienvenue chez vous.",
+  "signUpSubtitle": "Créez votre compte et donnez vie à vos projets.",
+  "fullNameLabel": "Nom complet",
+  "fullNameHint": "Votre nom",
+  "nameRequired": "Veuillez saisir votre nom",
+  "emailLabel": "Votre adresse e-mail",
+  "emailHint": "vous@exemple.com",
+  "passwordLabel": "Mot de passe",
+  "confirmPasswordLabel": "Confirmer le mot de passe",
+  "passwordsMismatch": "Les mots de passe ne correspondent pas",
+  "createAccount": "Créer mon compte",
+  "termsNotice": "En continuant, vous acceptez nos Conditions d'utilisation\net notre Politique de confidentialité.",
+  "alreadyHaveAccount": "Déjà un compte ? Se connecter",
+  "today": "Aujourd’hui",
+  "nearby": "À proximité",
+  "discoverProviders": "Découvrir les prestataires",
+  "noResults": "Aucun résultat trouvé",
+  "resultsCount": "{count} résultats",
+  "@resultsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "loadError": "Erreur de chargement : {error}",
+  "@loadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "chatQuoteService": "Bonjour {providerName}, je souhaite un devis pour le service : {service}.",
+  "@chatQuoteService": {
+    "placeholders": {
+      "providerName": { "type": "String" },
+      "service": { "type": "String" }
+    }
+  },
+  "chatQuoteRequest": "Bonjour {providerName}, demande de devis pour {service} : {details}",
+  "@chatQuoteRequest": {
+    "placeholders": {
+      "providerName": { "type": "String" },
+      "service": { "type": "String" },
+      "details": { "type": "String" }
+    }
+  },
+  "valueLabel": "{value}",
+  "@valueLabel": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "editProfileTitle": "Modifier le profil",
+  "cityWilayaLabel": "Ville / Wilaya",
+  "primaryAddressLabel": "Adresse principale",
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "mySpace": "Mon espace",
+  "ongoingActivities": "Activités en cours",
+  "aboutAndLegal": "À propos & Légal",
+  "logoutFromApp": "Se déconnecter de MoulèTask",
+  "appVersionFooter": "MoulèTask Algérie v2.4.0 (Build 2024.1) • Made with pride in\nAlgeria",
+  "memberSpace": "Espace Membre",
+  "appCountryTitle": "MoulèTask Algérie",
+  "edit": "Modifier",
+  "individualClient": "Client particulier",
+  "ratingSummary": "{rating} ({count} avis)",
+  "@ratingSummary": {
+    "placeholders": {
+      "rating": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "myReviewsReputation": "Mes avis & Réputation",
+  "certifiedTrustScore": "Score de confiance certifié",
+  "sampleReviewQuote": "« Excellente communication et paiement ponctuel. Travail de peinture réalisé en toute confiance. »",
+  "savedAddresses": "Adresses enregistrées",
+  "changeAppLanguage": "Choisir la langue de l'application",
+  "dataProtection": "Protection des données",
+  "dataProtectionSubtitle": "Conformité Loi 18-07 & CGU",
+  "helpCenterSupport": "Centre d'aide & Support",
+  "helpCenterSubtitle": "Assistance 7j/7 en Algérie",
+  "leaveReviewTitle": "Laisser un avis",
+  "missionCompleted": "Terminée",
+  "servicePrefix": "Prestation : {service}",
+  "@servicePrefix": {
+    "placeholders": {
+      "service": { "type": "String" }
+    }
+  },
+  "amountPrefix": "Montant : ",
+  "yourAppreciationUpper": "VOTRE APPRÉCIATION",
+  "howWasMission": "Comment s'est passée la mission ?",
+  "tapStarToRate": "Touchez une étoile pour noter",
+  "ratingVeryDisappointing": "Très décevant",
+  "ratingDisappointing": "Décevant",
+  "ratingFair": "Correct",
+  "ratingVeryGood": "Très bien",
+  "ratingExcellent": "Prestation excellente !",
+  "selectRatingError": "Choisissez une note en touchant les étoiles.",
+  "reviewPublishedSuccess": "Merci ! Votre avis a été publié ✓",
+  "yourExperienceReview": "Votre avis d'expérience",
+  "reviewCommentHint": "Partagez votre retour d'expérience avec {providerFirstName} pour aider la communauté MoulèTask...",
+  "@reviewCommentHint": {
+    "placeholders": {
+      "providerFirstName": { "type": "String" }
+    }
+  },
+  "resultPhotosTitle": "Photos du résultat",
+  "optionalMaxPhotos": "(Optionnel, max {max})",
+  "@optionalMaxPhotos": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "photosAddedCount": "{count}/{max} ajoutée(s)",
+  "@photosAddedCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "addPhoto": "Ajouter",
+  "reviewPrivacyNotice": "Votre avis sera visible publiquement sur le profil du prestataire et ne peut être soumis qu'une seule fois.",
+  "publishReviewButton": "Publier mon avis",
+  "publishTitle": "Publier",
+  "draftSaved": "Brouillon enregistré",
+  "demandPublished": "Demande publiée ✓",
+  "servicePublished": "Service publié ✓",
+  "whichTradeLookingFor": "Quel métier recherchez-vous ? *",
+  "demandTitleLabel": "Titre de la demande *",
+  "demandTitleHint": "Ex. Couscous pour 30 personnes",
+  "demandTitleError": "Donnez un titre (5 caractères min.)",
+  "needDescriptionLabel": "Description de votre besoin *",
+  "min50Chars": "Min. 50 caractères",
+  "needDescriptionHint": "Expliquez ce dont vous avez besoin…",
+  "needDescriptionHelper": "Précisez les dimensions, quantités, délais ou toute contrainte utile.",
+  "photosOptionalLabel": "Photos (optionnel)",
+  "photosCountMaxFive": "{count} / 5 ajoutées",
+  "@photosCountMaxFive": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "photosDemandHelper": "Des photos aident les artisans à mieux estimer.",
+  "budgetAndDeadlineLabel": "Budget & délai",
+  "currencyDa": "DA",
+  "maxBudgetHint": "Budget maximum",
+  "datePlaceholder": "jj/mm/aaaa",
+  "wantedDateHint": "Date souhaitée",
+  "serviceLocationLabel": "Lieu de la prestation",
+  "urgentDemandTitle": "Demande urgente",
+  "urgentDemandSubtitle": "Les artisans de votre zone seront notifiés en priorité.",
+  "publishDemandButton": "Publier la demande",
+  "tradeCategoryLabel": "Catégorie de métier *",
+  "detailedDescriptionLabel": "Description détaillée *",
+  "describeServiceHint": "Décrivez votre service…",
+  "serviceDescriptionHelper": "Mentionnez vos conditions, ce qui est inclus et les éventuels suppléments.",
+  "workPhotosLabel": "Photos de vos réalisations",
+  "acceptedFormatsHelper": "Formats acceptés : JPG, PNG. Minimum 800×800 px recommandé.",
+  "indicativePricingLabel": "Tarification indicative *",
+  "priceRequired": "Prix requis",
+  "startingPriceHint": "Prix de départ",
+  "unitHint": "Unité",
+  "interventionZoneLabel": "Zone d'intervention",
+  "nearbyWilayasTitle": "Déplacement en wilayas limitrophes",
+  "nearbyWilayasSubtitle": "Ex. Tipaza Est, Blida Nord et Boumerdès Ouest",
+  "activeListingTitle": "Annonce active",
+  "activeListingSubtitle": "Visible immédiatement par les particuliers de votre zone.",
+  "publishServiceButton": "Publier le service",
+  "addServiceTab": "Ajouter un service",
+  "addDemandTab": "Ajouter une demande",
+  "wilayaLabel": "Wilaya",
+  "communeLabel": "Commune",
+  "requiredField": "Requis",
+  "retryButton": "Réessayer",
+  "wilayasUnavailable": "Aucune wilaya disponible",
+  "saveAsDraftButton": "Enregistrer comme brouillon",
+  "catCookingCatering": "Cuisine & Traiteur",
+  "catPainting": "Peinture",
+  "catPlumbing": "Plomberie",
+  "catCarpentry": "Menuiserie",
+  "catElectricity": "Électricité",
+  "catOtherTrades": "Autres métiers",
+  "subTraditionalCatering": "Cuisine traditionnelle & traiteur",
+  "subPastryCakes": "Pâtisserie & gâteaux",
+  "subHomeCooking": "Cuisine à domicile",
+  "subInteriorPainting": "Peinture intérieure",
+  "subExteriorPainting": "Peinture extérieure",
+  "subWallDecoration": "Décoration murale",
+  "subLeakRepair": "Dépannage fuite",
+  "subSanitaryInstall": "Installation sanitaire",
+  "subWaterHeater": "Chauffe-eau",
+  "subCustomFurniture": "Meubles sur mesure",
+  "subDoorsWindows": "Portes & fenêtres",
+  "subWoodRepair": "Réparation bois",
+  "subElectricalInstall": "Installation électrique",
+  "subTroubleshooting": "Dépannage",
+  "subAirConditioning": "Climatisation",
+  "subMasonry": "Maçonnerie",
+  "subTiling": "Carrelage",
+  "subGardening": "Jardinage",
+  "subOther": "Autre",
+  "unitPerPerson": "/ personne",
+  "unitPerHour": "/ heure",
+  "unitPerDay": "/ jour",
+  "unitPerTray": "/ plateau",
+  "unitPerSqm": "/ m²",
+  "unitPerProject": "/ projet",
+  "closureScreenTitle": "10. Clôture & Montant Final",
+  "reportDisagreementTitle": "Signaler un désaccord",
+  "reportDisagreementBody": "Cette fonctionnalité sera bientôt disponible. Contactez l'assistance MoulèTask en attendant.",
+  "close": "Fermer",
+  "missionCompletedByProvider": "Mission terminée par le prestataire",
+  "closureIntroPrefix": "Validation des travaux et enregistrement du montant final pour ",
+  "stepArtisanDeclaration": "Déclaration\nartisan",
+  "stepClientConfirmation": "Confirmation\nclient",
+  "stepReviewReceipt": "Avis &\nReçu",
+  "wilayaAlgiers": "Wilaya d'Alger",
+  "initialQuoteSummary": "{date} • Devis initial : {price}",
+  "@initialQuoteSummary": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "endOfWorkPhotosTitle": "Photos de fin de chantier transmises",
+  "photosCountLabel": "{count, plural, =0{0 photo} =1{1 photo} other{{count} photos}}",
+  "@photosCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noPhotosSubmitted": "Aucune photo transmise pour cette mission.",
+  "financialBreakdownTitle": "Décompte financier",
+  "matchesEstimateBadge": "Conforme à l'estimation",
+  "mainServiceLine": "Prestation principale",
+  "materialsSuppliesLine": "Matériel & fournitures",
+  "materialsAgreedViaChat": "Matériel convenu par chat",
+  "finalTotalToPayUpper": "MONTANT TOTAL FINAL À RÉGLER",
+  "validatedByArtisan": "Validé par l'artisan",
+  "handToHandPaymentTitle": "Paiement en main propre",
+  "cashDirectlyToProvider": "Espèces (Dinars Algériens) directement à {firstName}.",
+  "@cashDirectlyToProvider": {
+    "placeholders": {
+      "firstName": { "type": "String" }
+    }
+  },
+  "mutualValidationTitle": "Validation contradictoire",
+  "workExecutedProperlyTitle": "Travaux exécutés conformément",
+  "workExecutedProperlySubtitle": "Le nettoyage du chantier et la qualité du travail ont été vérifiés.",
+  "cashPaymentDoneTitle": "Règlement en espèces effectué",
+  "cashPaymentDoneSubtitle": "La somme de {amount} a été remise en main propre à l'artisan.",
+  "@cashPaymentDoneSubtitle": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "guaranteeClosureTitle": "Garantie & Clôture MoulèTask",
+  "guaranteeClosureBody": "Cette validation génère votre reçu numérique officiel et débloque le droit de déposer un avis certifié sur le profil de {firstName}.",
+  "@guaranteeClosureBody": {
+    "placeholders": {
+      "firstName": { "type": "String" }
+    }
+  },
+  "confirmWorkUnlockReviewButton": "Confirmer la fin des travaux & Débloquer l'avis",
+  "reportDisagreementButton": "Signaler un désaccord sur le montant",
+  "dishRoyalCouscous": "Couscous royal d'Alger",
+  "dishChickenRechta": "Rechta algéroise au poulet",
+  "dishSweetsTeaTray": "Plateau de douceurs & thé",
+  "pleaseEnterAddress": "Veuillez saisir une adresse.",
+  "requestSentSummary": "Demande envoyée : {dish}, {date} à {time}",
+  "@requestSentSummary": {
+    "placeholders": {
+      "dish": { "type": "String" },
+      "date": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
+  "sendFailedRetry": "Échec de l'envoi. Veuillez réessayer.",
+  "dishLabel": "Plat",
+  "dateLabel": "Date",
+  "timeLabel": "Heure",
+  "addressLabel": "Adresse",
+  "editLowercase": "modifier",
+  "indicativeEstimate": "Estimation indicative",
+  "sendingInProgress": "Envoi en cours...",
+  "sendRequestButton": "Envoyer la demande",
+  "statusInProgress": "En cours",
+  "statusPending": "En attente",
+  "statusArchived": "Archivées",
+  "noRequestsHereYet": "Aucune demande ici pour le moment.",
+  "problemWithRequest": "Un problème avec une demande ?",
+  "assistanceLink": "Assistance",
+  "demandTab": "Demande",
+  "serviceTab": "Service",
+  "acceptButton": "Accepter",
+  "declineButton": "Refuser",
+  "requestAcceptedSnack": "Demande acceptée",
+  "requestDeclinedSnack": "Demande refusée",
+  "chatWithClientButton": "Discuter avec le client",
+  "chatWithProviderButton": "Discuter avec le prestataire",
+  "seeDetailsButton": "Voir les détails"
+}

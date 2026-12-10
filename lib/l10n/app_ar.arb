@@ -1,0 +1,311 @@
+{
+  "@@locale": "ar",
+  "navHome": "الرئيسية",
+  "navExplore": "استكشاف",
+  "navRequests": "الطلبات",
+  "navProfile": "الملف الشخصي",
+  "loginTitle": "مرحباً بعودتك!",
+  "loginSubtitle": "سجّل الدخول للعثور على الحرفيين القريبين منك.",
+  "language": "اللغة",
+  "signUpTitle": "أهلاً بك في بيتك.",
+  "signUpSubtitle": "أنشئ حسابك وحقّق مشاريعك.",
+  "fullNameLabel": "الاسم الكامل",
+  "fullNameHint": "اسمك",
+  "nameRequired": "الرجاء إدخال اسمك",
+  "emailLabel": "عنوان بريدك الإلكتروني",
+  "emailHint": "you@example.com",
+  "passwordLabel": "كلمة المرور",
+  "confirmPasswordLabel": "تأكيد كلمة المرور",
+  "passwordsMismatch": "كلمتا المرور غير متطابقتين",
+  "createAccount": "إنشاء حسابي",
+  "termsNotice": "بمتابعتك، فإنك توافق على شروط الاستخدام\nوسياسة الخصوصية.",
+  "alreadyHaveAccount": "لديك حساب؟ تسجيل الدخول",
+  "today": "اليوم",
+  "nearby": "بالقرب منك",
+  "discoverProviders": "اكتشف مقدمي الخدمات",
+  "noResults": "لم يتم العثور على نتائج",
+  "resultsCount": "{count} نتائج",
+  "@resultsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "loadError": "خطأ في التحميل: {error}",
+  "@loadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "chatQuoteService": "مرحباً {providerName}، أود الحصول على عرض سعر لخدمة: {service}.",
+  "@chatQuoteService": {
+    "placeholders": {
+      "providerName": { "type": "String" },
+      "service": { "type": "String" }
+    }
+  },
+  "chatQuoteRequest": "مرحباً {providerName}، طلب عرض سعر لـ {service}: {details}",
+  "@chatQuoteRequest": {
+    "placeholders": {
+      "providerName": { "type": "String" },
+      "service": { "type": "String" },
+      "details": { "type": "String" }
+    }
+  },
+  "valueLabel": "{value}",
+  "@valueLabel": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "editProfileTitle": "تعديل الملف الشخصي",
+  "cityWilayaLabel": "المدينة / الولاية",
+  "primaryAddressLabel": "العنوان الرئيسي",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "mySpace": "مساحتي",
+  "ongoingActivities": "الأنشطة الجارية",
+  "aboutAndLegal": "حول التطبيق والشؤون القانونية",
+  "logoutFromApp": "تسجيل الخروج من MoulèTask",
+  "appVersionFooter": "MoulèTask الجزائر v2.4.0 (Build 2024.1) • صُنع بفخر في\nالجزائر",
+  "memberSpace": "فضاء الأعضاء",
+  "appCountryTitle": "MoulèTask الجزائر",
+  "edit": "تعديل",
+  "individualClient": "عميل فردي",
+  "ratingSummary": "{rating} ({count} تقييم)",
+  "@ratingSummary": {
+    "placeholders": {
+      "rating": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "myReviewsReputation": "تقييماتي وسمعتي",
+  "certifiedTrustScore": "درجة ثقة معتمدة",
+  "sampleReviewQuote": "« تواصل ممتاز ودفع في الوقت المحدد. تم إنجاز أعمال الطلاء بكل ثقة. »",
+  "savedAddresses": "العناوين المحفوظة",
+  "changeAppLanguage": "اختر لغة التطبيق",
+  "dataProtection": "حماية البيانات",
+  "dataProtectionSubtitle": "الامتثال للقانون 18-07 وشروط الاستخدام",
+  "helpCenterSupport": "مركز المساعدة والدعم",
+  "helpCenterSubtitle": "دعم على مدار الأسبوع في الجزائر",
+  "leaveReviewTitle": "اترك تقييماً",
+  "missionCompleted": "مكتملة",
+  "servicePrefix": "الخدمة: {service}",
+  "@servicePrefix": {
+    "placeholders": {
+      "service": { "type": "String" }
+    }
+  },
+  "amountPrefix": "المبلغ: ",
+  "yourAppreciationUpper": "تقييمك",
+  "howWasMission": "كيف كانت تجربتك مع المهمة؟",
+  "tapStarToRate": "المس نجمة للتقييم",
+  "ratingVeryDisappointing": "مخيّب جداً للآمال",
+  "ratingDisappointing": "مخيّب للآمال",
+  "ratingFair": "مقبول",
+  "ratingVeryGood": "جيد جداً",
+  "ratingExcellent": "خدمة ممتازة!",
+  "selectRatingError": "يرجى اختيار تقييم عبر لمس النجوم.",
+  "reviewPublishedSuccess": "شكراً لك! تم نشر تقييمك ✓",
+  "yourExperienceReview": "رأيك حول التجربة",
+  "reviewCommentHint": "شارك تجربتك مع {providerFirstName} لمساعدة مجتمع MoulèTask...",
+  "@reviewCommentHint": {
+    "placeholders": {
+      "providerFirstName": { "type": "String" }
+    }
+  },
+  "resultPhotosTitle": "صور النتيجة",
+  "optionalMaxPhotos": "(اختياري، بحد أقصى {max})",
+  "@optionalMaxPhotos": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "photosAddedCount": "تمت إضافة {count}/{max}",
+  "@photosAddedCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "addPhoto": "إضافة",
+  "reviewPrivacyNotice": "سيكون تقييمك مرئياً للجميع في ملف مقدم الخدمة ولا يمكن إرساله إلا مرة واحدة.",
+  "publishReviewButton": "نشر تقييمي",
+  "publishTitle": "نشر",
+  "draftSaved": "تم حفظ المسودة",
+  "demandPublished": "تم نشر الطلب ✓",
+  "servicePublished": "تم نشر الخدمة ✓",
+  "whichTradeLookingFor": "ما الحرفة التي تبحث عنها؟ *",
+  "demandTitleLabel": "عنوان الطلب *",
+  "demandTitleHint": "مثال: كسكس لـ 30 شخصاً",
+  "demandTitleError": "أدخل عنواناً (5 أحرف على الأقل)",
+  "needDescriptionLabel": "وصف احتياجك *",
+  "min50Chars": "50 حرفاً على الأقل",
+  "needDescriptionHint": "اشرح ما تحتاج إليه…",
+  "needDescriptionHelper": "حدد الأبعاد والكميات والآجال أو أي شروط مفيدة.",
+  "photosOptionalLabel": "صور (اختياري)",
+  "photosCountMaxFive": "تمت إضافة {count} / 5",
+  "@photosCountMaxFive": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "photosDemandHelper": "تساعد الصور الحرفيين على تقديم تقدير أدق.",
+  "budgetAndDeadlineLabel": "الميزانية والمهلة",
+  "currencyDa": "دج",
+  "maxBudgetHint": "الميزانية القصوى",
+  "datePlaceholder": "يوم/شهر/سنة",
+  "wantedDateHint": "التاريخ المطلوب",
+  "serviceLocationLabel": "مكان تقديم الخدمة",
+  "urgentDemandTitle": "طلب مستعجل",
+  "urgentDemandSubtitle": "سيتم إشعار الحرفيين في منطقتك كأولوية.",
+  "publishDemandButton": "نشر الطلب",
+  "tradeCategoryLabel": "فئة الحرفة *",
+  "detailedDescriptionLabel": "وصف مفصل *",
+  "describeServiceHint": "صف خدمتك…",
+  "serviceDescriptionHelper": "اذكر شروطك وما هو مشمول وأي إضافات محتملة.",
+  "workPhotosLabel": "صور أعمالك السابقة",
+  "acceptedFormatsHelper": "الصيغ المقبولة: JPG, PNG. يُنصح بدقة 800×800 بكسل كحد أدنى.",
+  "indicativePricingLabel": "التسعير التقديري *",
+  "priceRequired": "السعر مطلوب",
+  "startingPriceHint": "السعر الابتدائي",
+  "unitHint": "الوحدة",
+  "interventionZoneLabel": "منطقة التدخل",
+  "nearbyWilayasTitle": "التنقل إلى الولايات المجاورة",
+  "nearbyWilayasSubtitle": "مثال: شرق تيبازة، شمال البليدة وغرب بومرداس",
+  "activeListingTitle": "إعلان نشط",
+  "activeListingSubtitle": "مرئي فوراً للأفراد في منطقتك.",
+  "publishServiceButton": "نشر الخدمة",
+  "addServiceTab": "إضافة خدمة",
+  "addDemandTab": "إضافة طلب",
+  "wilayaLabel": "الولاية",
+  "communeLabel": "البلدية",
+  "requiredField": "مطلوب",
+  "retryButton": "إعادة المحاولة",
+  "wilayasUnavailable": "لا توجد ولايات متاحة",
+  "saveAsDraftButton": "حفظ كمسودة",
+  "catCookingCatering": "الطبخ والتموين",
+  "catPainting": "الطلاء",
+  "catPlumbing": "السباكة",
+  "catCarpentry": "النجارة",
+  "catElectricity": "الكهرباء",
+  "catOtherTrades": "حرف أخرى",
+  "subTraditionalCatering": "الطبخ التقليدي والتموين",
+  "subPastryCakes": "الحلويات والمعجنات",
+  "subHomeCooking": "الطبخ المنزلي",
+  "subInteriorPainting": "الطلاء الداخلي",
+  "subExteriorPainting": "الطلاء الخارجي",
+  "subWallDecoration": "تزيين الجدران",
+  "subLeakRepair": "إصلاح التسربات",
+  "subSanitaryInstall": "التركيبات الصحية",
+  "subWaterHeater": "سخان المياه",
+  "subCustomFurniture": "أثاث حسب الطلب",
+  "subDoorsWindows": "الأبواب والنوافذ",
+  "subWoodRepair": "إصلاح الخشب",
+  "subElectricalInstall": "التركيبات الكهربائية",
+  "subTroubleshooting": "إصلاح الأعطال",
+  "subAirConditioning": "التكييف",
+  "subMasonry": "البناء",
+  "subTiling": "التبليط",
+  "subGardening": "البستنة",
+  "subOther": "أخرى",
+  "unitPerPerson": "/ للشخص",
+  "unitPerHour": "/ للساعة",
+  "unitPerDay": "/ لليوم",
+  "unitPerTray": "/ للصينية",
+  "unitPerSqm": "/ للمتر المربع",
+  "unitPerProject": "/ للمشروع",
+  "closureScreenTitle": "10. الإغلاق والمبلغ النهائي",
+  "reportDisagreementTitle": "الإبلاغ عن خلاف",
+  "reportDisagreementBody": "ستتوفر هذه الميزة قريباً. يرجى التواصل مع دعم MoulèTask في الوقت الحالي.",
+  "close": "إغلاق",
+  "missionCompletedByProvider": "تم إنجاز المهمة من طرف مقدم الخدمة",
+  "closureIntroPrefix": "تأكيد الأشغال وتسجيل المبلغ النهائي لـ ",
+  "stepArtisanDeclaration": "تصريح\nالحرفي",
+  "stepClientConfirmation": "تأكيد\nالعميل",
+  "stepReviewReceipt": "التقييم\nوالوصل",
+  "wilayaAlgiers": "ولاية الجزائر",
+  "initialQuoteSummary": "{date} • العرض الأولي: {price}",
+  "@initialQuoteSummary": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "endOfWorkPhotosTitle": "صور نهاية الأشغال المرسلة",
+  "photosCountLabel": "{count, plural, =0{0 صورة} =1{صورة واحدة} =2{صورتان} few{{count} صور} other{{count} صورة}}",
+  "@photosCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noPhotosSubmitted": "لم يتم إرسال أي صور لهذه المهمة.",
+  "financialBreakdownTitle": "التفصيل المالي",
+  "matchesEstimateBadge": "مطابق للتقدير",
+  "mainServiceLine": "الخدمة الرئيسية",
+  "materialsSuppliesLine": "المواد والمستلزمات",
+  "materialsAgreedViaChat": "المواد المتفق عليها عبر المحادثة",
+  "finalTotalToPayUpper": "المبلغ الإجمالي النهائي للدفع",
+  "validatedByArtisan": "تم تأكيده من طرف الحرفي",
+  "handToHandPaymentTitle": "الدفع يداً بيد",
+  "cashDirectlyToProvider": "نقداً (بالدينار الجزائري) مباشرة إلى {firstName}.",
+  "@cashDirectlyToProvider": {
+    "placeholders": {
+      "firstName": { "type": "String" }
+    }
+  },
+  "mutualValidationTitle": "التأكيد المتبادل",
+  "workExecutedProperlyTitle": "تم تنفيذ الأشغال وفق المطلوب",
+  "workExecutedProperlySubtitle": "تم التحقق من نظافة مكان العمل وجودة الإنجاز.",
+  "cashPaymentDoneTitle": "تم الدفع نقداً",
+  "cashPaymentDoneSubtitle": "تم تسليم مبلغ {amount} يداً بيد للحرفي.",
+  "@cashPaymentDoneSubtitle": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "guaranteeClosureTitle": "ضمان وإغلاق MoulèTask",
+  "guaranteeClosureBody": "يُنشئ هذا التأكيد وصلك الرقمي الرسمي ويتيـح لك ترك تقييم موثق على ملف {firstName}.",
+  "@guaranteeClosureBody": {
+    "placeholders": {
+      "firstName": { "type": "String" }
+    }
+  },
+  "confirmWorkUnlockReviewButton": "تأكيد نهاية الأشغال وتفعيل التقييم",
+  "reportDisagreementButton": "الإبلاغ عن خلاف حول المبلغ",
+  "dishRoyalCouscous": "كسكس ملكي عاصمي",
+  "dishChickenRechta": "رشتة عاصمية بالدجاج",
+  "dishSweetsTeaTray": "صينية حلويات وشاي",
+  "pleaseEnterAddress": "يرجى إدخال العنوان.",
+  "requestSentSummary": "تم إرسال الطلب: {dish}، {date} على الساعة {time}",
+  "@requestSentSummary": {
+    "placeholders": {
+      "dish": { "type": "String" },
+      "date": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
+  "sendFailedRetry": "فشل الإرسال. يرجى المحاولة مرة أخرى.",
+  "dishLabel": "الطبق",
+  "dateLabel": "التاريخ",
+  "timeLabel": "الساعة",
+  "addressLabel": "العنوان",
+  "editLowercase": "تعديل",
+  "indicativeEstimate": "التقدير الأولي",
+  "sendingInProgress": "جارٍ الإرسال...",
+  "sendRequestButton": "إرسال الطلب",
+  "statusInProgress": "قيد التنفيذ",
+  "statusPending": "قيد الانتظار",
+  "statusArchived": "المؤرشفة",
+  "noRequestsHereYet": "لا توجد أي طلبات هنا حالياً.",
+  "problemWithRequest": "هل لديك مشكلة مع أحد الطلبات؟",
+  "assistanceLink": "المساعدة",
+  "demandTab": "طلب",
+  "serviceTab": "خدمة",
+  "acceptButton": "قبول",
+  "declineButton": "رفض",
+  "requestAcceptedSnack": "تم قبول الطلب",
+  "requestDeclinedSnack": "تم رفض الطلب",
+  "chatWithClientButton": "مراسلة العميل",
+  "chatWithProviderButton": "مراسلة مقدم الخدمة",
+  "seeDetailsButton": "عرض التفاصيل"
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "347754377124",
+    "project_id": "mooleetask",
+    "storage_bucket": "mooleetask.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:347754377124:android:24f933db00f82c849bdb31",
+        "android_client_info": {
+          "package_name": "com.example.mool_e_task"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjCTp9w9uJ5xhjXMAZGwk2jFRSEkx6hzk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
