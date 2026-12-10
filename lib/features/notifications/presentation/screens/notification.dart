@@ -37,13 +37,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: _kBg,
       appBar: const CustomAppBar(),
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: -1,
-        onTabSelected: (index) {
-          Navigator.popUntil(context, (route) => route.isFirst);
-        },
-        onAddPressed: () {},
-      ),
+      bottomNavigationBar: const CustomBottomNavBar(currentIndex: -1),
       body: DefaultTextStyle.merge(
         style: const TextStyle(fontFamily: styling.fontFamily),
         child: BlocBuilder<NotificationsCubit, NotificationsState>(

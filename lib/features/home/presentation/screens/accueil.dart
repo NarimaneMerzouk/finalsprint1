@@ -20,8 +20,10 @@ import 'package:mool_e_task/features/home/presentation/widgets/prestataire_card.
 import 'package:mool_e_task/features/home/presentation/widgets/prestataire_filter_panel.dart';
 import 'package:mool_e_task/features/chat/presentation/screens/chat_screen.dart';
 import 'package:mool_e_task/features/service_requests/presentation/screens/envoyer_unedemande.dart';
+import 'package:mool_e_task/features/service_requests/presentation/screens/Mesdemandes.dart';
 import 'package:mool_e_task/features/chat/presentation/screens/chats_screen.dart';
 import 'package:mool_e_task/features/providers/presentation/screens/fiche_prestataire.dart';
+import 'package:mool_e_task/features/profiles/presentation/screens/profile.dart';
 
 class accueil extends StatefulWidget {
   final bool showSearchAndFilters;
@@ -115,7 +117,18 @@ class _AccueilState extends State<accueil> {
       return;
     }
 
-    setState(() => _currentIndex = index);
+    final Widget destination;
+    if (index == 3) {
+      destination = const MesDemandesScreen();
+    } else if (index == 4) {
+      destination = const ProfilPage();
+    } else {
+      return;
+    }
+
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
   }
 
   void _openProfile(Prestataire prestataire) {
