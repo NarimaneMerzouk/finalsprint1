@@ -26,8 +26,6 @@ class NotificationsError extends NotificationsState {
   const NotificationsError(this.message);
 }
 
-// Message reçu avant que l'utilisateur soit connecté (ex. app ouverte en
-// touchant une notification). Il est enregistré dès la connexion.
 class _PendingMessage {
   final String? title;
   final String? body;
@@ -49,6 +47,9 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   final NotificationRepository _repository;
   String? _userId;
   final List<_PendingMessage> _pending = [];
+  Timer? _pollTimer;
+  bool _pollInProgress = false;
+  bool _loading = false;
   late final StreamSubscription<void> _notificationChanges;
 
   NotificationsCubit({NotificationRepository? repository})
@@ -74,25 +75,54 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     int offset = 0,
     bool silent = false,
   }) async {
+    if (_userId != userId) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    }
     _userId = userId;
+    _startPolling(userId);
+    if (_loading) return;
+    _loading = true;
     if (!silent) emit(const NotificationsLoading());
     try {
       await _savePendingFor(userId);
       try {
-        await _repository.syncFcmNotifications(userId);
+        await _repository.syncInboxNotifications(userId);
       } catch (error) {
-        debugPrint('Syncing push notifications failed: $error');
+        debugPrint('Syncing in-app notifications failed: $error');
       }
+      if (_userId != userId) return;
       final notifications = await _repository.getNotifications(
         userId,
         limit: limit,
         offset: offset,
       );
-      if (isClosed) return;
+      if (isClosed || _userId != userId) return;
       emit(NotificationsLoaded(notifications));
     } catch (e) {
-      _fail('Erreur chargement notifications: $e');
+      if (_userId == userId) {
+        _fail('Erreur chargement notifications: $e');
+      }
+    } finally {
+      _loading = false;
+      final currentUserId = _userId;
+      if (!isClosed && currentUserId != null && currentUserId != userId) {
+        unawaited(loadNotifications(currentUserId, silent: true));
+      }
     }
+  }
+
+  void _startPolling(String userId) {
+    if (_pollTimer != null) return;
+    _pollTimer = Timer.periodic(const Duration(seconds: 15), (_) async {
+      if (_userId != userId || _pollInProgress || isClosed) return;
+      _pollInProgress = true;
+      try {
+        await loadNotifications(userId, silent: true);
+      } finally {
+        _pollInProgress = false;
+      }
+    });
   }
 
   Future<void> markRead(String notificationId, String userId) async {
@@ -122,7 +152,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  /// Appelé par FcmService quand un message push arrive.
+  /// Called when Firebase delivers a message to this application.
   Future<void> onFcmMessage({
     String? title,
     String? body,
@@ -159,22 +189,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       );
       await loadNotifications(userId, silent: true);
     } catch (e) {
-      debugPrint('Saving FCM notification failed: $e');
-    }
-  }
-
-  /// À appeler quand l'utilisateur vient de se connecter : enregistre les
-  /// messages reçus avant la connexion.
-  Future<void> flushPending() async {
-    if (_pending.isEmpty) return;
-    try {
-      final userId = _userId ?? await _repository.currentUserId();
-      if (userId == null) return;
-      _userId = userId;
-      await _savePendingFor(userId);
-      await loadNotifications(userId, silent: true);
-    } catch (e) {
-      debugPrint('Flushing pending notifications failed: $e');
+      debugPrint('Saving Firebase notification failed: $e');
     }
   }
 
@@ -195,8 +210,11 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   /// À appeler à la déconnexion : on oublie l'utilisateur et sa liste.
   void reset() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
     _userId = null;
     _pending.clear();
+    _pollInProgress = false;
     if (!isClosed) emit(const NotificationsInitial());
   }
 
@@ -211,6 +229,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   @override
   Future<void> close() async {
+    _pollTimer?.cancel();
     await _notificationChanges.cancel();
     await super.close();
   }

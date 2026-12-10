@@ -300,9 +300,9 @@ class NotificationRepository {
   final _db = DbHelper.local;
   static const _webNotificationsKey = 'mool_task_web_notifications_';
 
-  Future<void> syncFcmNotifications(String userId) async {
+  Future<void> syncInboxNotifications(String userId) async {
     if (await currentUserId() != userId) return;
-    final remote = await ApiDbHelper.instance.fetchFcmNotifications();
+    final remote = await ApiDbHelper.instance.fetchNotificationInbox();
     final ids = <String>[];
     for (final notification in remote) {
       final id = notification['id']?.toString();
@@ -318,7 +318,7 @@ class NotificationRepository {
       );
       ids.add(id);
     }
-    await ApiDbHelper.instance.acknowledgeFcmNotifications(ids);
+    await ApiDbHelper.instance.acknowledgeNotificationInbox(ids);
   }
 
   Future<List<Map<String, dynamic>>> _getWebNotifications(String userId) async {

@@ -196,6 +196,10 @@ test('accepting a request persists the status and seeds its chat message', async
     statement.startsWith('UPDATE public.demandes_service') &&
     params[0] === 'acceptee'));
   assert.ok(statements.some(({ statement, params }) =>
+    statement.startsWith('INSERT INTO public.missions') &&
+    statement.includes("'en_cours'") &&
+    params[0] === 'demand-id'));
+  assert.ok(statements.some(({ statement, params }) =>
     statement.startsWith('INSERT INTO public.messages') &&
     params[1] === 'requester-id' &&
     params[2] === 'Please contact me'));

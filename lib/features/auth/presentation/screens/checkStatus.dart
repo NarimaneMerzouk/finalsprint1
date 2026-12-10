@@ -37,13 +37,17 @@ class _AuthGateState extends State<AuthGate> {
   Widget build(BuildContext context) {
     return BlocListener<AuthCubit, AuthState>(
       listenWhen: (previous, current) =>
-          current is Authenticated &&
-          (previous is! Authenticated || previous.user.id != current.user.id),
+          (current is Authenticated &&
+              (previous is! Authenticated ||
+                  previous.user.id != current.user.id)) ||
+          (current is Unauthenticated && previous is Authenticated),
       listener: (context, state) {
         if (state is Authenticated) {
           unawaited(
             context.read<NotificationsCubit>().loadNotifications(state.user.id),
           );
+        } else if (state is Unauthenticated) {
+          context.read<NotificationsCubit>().reset();
         }
       },
       child: BlocBuilder<AuthCubit, AuthState>(

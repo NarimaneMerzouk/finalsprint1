@@ -563,6 +563,12 @@ app.patch('/api/demandes/:id/status', requireAuth, async (req, res) => {
       );
     }
     if (statut === 'acceptee') {
+      await client.query(
+        `INSERT INTO public.missions (demandeid, statut)
+         VALUES ($1, 'en_cours')
+         ON CONFLICT (demandeid) DO NOTHING`,
+        [req.params.id],
+      );
       await ensureConversationWithInitialMessage(
         client,
         req.params.id,

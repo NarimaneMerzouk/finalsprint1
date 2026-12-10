@@ -57,7 +57,7 @@ class ApiDbHelper extends DatabaseBackend {
     await _request('DELETE', '/devices/fcm-token', body: {'token': token});
   }
 
-  Future<List<Map<String, dynamic>>> fetchFcmNotifications({
+  Future<List<Map<String, dynamic>>> fetchNotificationInbox({
     int limit = 100,
     int offset = 0,
   }) async {
@@ -71,7 +71,7 @@ class ApiDbHelper extends DatabaseBackend {
     );
   }
 
-  Future<void> acknowledgeFcmNotifications(List<String> ids) async {
+  Future<void> acknowledgeNotificationInbox(List<String> ids) async {
     if (ids.isEmpty) return;
     await _request('POST', '/notifications/inbox/ack', body: {'ids': ids});
   }

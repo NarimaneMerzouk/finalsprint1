@@ -158,11 +158,11 @@ void main() {
   });
 
   test(
-    'saves a pushed notification only once across background and tap events',
+    'saves an inbox notification only once across repeated syncs',
     () async {
       SharedPreferences.setMockInitialValues({});
       final directory = await Directory.systemTemp.createTemp(
-        'mool-e-task-push-dedup-',
+        'mool-e-task-inbox-dedup-',
       );
       final db = LocalDbHelper.forTesting(p.join(directory.path, 'test.db'));
       addTearDown(() async {

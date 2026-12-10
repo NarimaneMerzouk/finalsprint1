@@ -117,8 +117,6 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
-    // Avant la déconnexion : cet appareil ne doit plus recevoir les
-    // notifications de cet utilisateur.
     await FcmService.instance.removeTokenForCurrentUser();
     await _repository.logout();
     emit(const Unauthenticated());
