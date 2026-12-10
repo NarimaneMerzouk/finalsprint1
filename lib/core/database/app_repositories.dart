@@ -175,7 +175,10 @@ class ServiceRepository {
 }
 
 class DemandeServiceRepository {
-  final _db = DbHelper.local;
+  final DatabaseBackend _db;
+
+  DemandeServiceRepository({DatabaseBackend? backend})
+    : _db = backend ?? DbHelper.external;
 
   Future<List<DemandeServiceModel>> getDemandesForUser(String userId) async {
     final list = await _db.fetchDemandesForUser(userId);

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mool_e_task/core/database/local_dbhelper.dart';
+import 'package:mool_e_task/core/database/app_repositories.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -342,4 +342,63 @@ void main() {
       await savedDemandPhoto.delete();
     },
   );
+
+  test('creates local requests only for the selected service owner', () async {
+    SharedPreferences.setMockInitialValues({});
+    final directory = await Directory.systemTemp.createTemp(
+      'mool-e-task-local-request-',
+    );
+    final db = LocalDbHelper.forTesting(p.join(directory.path, 'test.db'));
+    addTearDown(() async {
+      await db.close();
+      if (await directory.exists()) await directory.delete(recursive: true);
+    });
+
+    final provider = await db.insertUtilisateur(
+      nom: 'Provider',
+      prenom: 'Local',
+      courriel: 'provider-request@example.com',
+      password: 'provider-password',
+      numeroTelephone: '00000005',
+      wilayaId: 16,
+    );
+    final category = (await db.fetchCategories()).first;
+    final service = await db.insertService(
+      utilisateurId: provider['id'] as String,
+      categorieId: category['id'] as int,
+      wilayaId: 16,
+      titre: 'Local service',
+      description: 'A local service',
+      prixMin: 100,
+    );
+
+    await db.logout();
+    final requester = await db.insertUtilisateur(
+      nom: 'Requester',
+      prenom: 'Local',
+      courriel: 'requester-request@example.com',
+      password: 'requester-password',
+      numeroTelephone: '00000006',
+      wilayaId: 16,
+    );
+    final repository = DemandeServiceRepository(backend: db);
+    final request = await repository.createDemande(
+      serviceId: service['id'] as String,
+      demandeurId: requester['id'] as String,
+      prestataireId: provider['id'] as String,
+      message: 'Please help with this service',
+    );
+
+    expect(request.serviceId, service['id']);
+    expect(request.prestataireId, provider['id']);
+    await expectLater(
+      repository.createDemande(
+        serviceId: service['id'] as String,
+        demandeurId: requester['id'] as String,
+        prestataireId: requester['id'] as String,
+        message: 'Please help with this service',
+      ),
+      throwsA(isA<StateError>()),
+    );
+  });
 }
