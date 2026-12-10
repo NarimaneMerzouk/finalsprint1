@@ -172,7 +172,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         _kTextSoft,
       ),
     };
-    // Texte reçu dans la vraie notification (push Firebase ou base de données).
     // Si le titre ou le message est vide, on garde le texte par défaut du type.
     final String realTitle = (notification.titre ?? '').trim();
     final String realBody = (notification.corps ?? '').trim();

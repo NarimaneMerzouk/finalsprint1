@@ -176,13 +176,68 @@ class ServiceRepository {
 
 class DemandeServiceRepository {
   final DatabaseBackend _db;
+  final _localDb = LocalDbHelper.instance;
+  static const _webRequestsCacheKey = 'mool_task_cached_requests_';
 
   DemandeServiceRepository({DatabaseBackend? backend})
     : _db = backend ?? DbHelper.external;
 
-  Future<List<DemandeServiceModel>> getDemandesForUser(String userId) async {
-    final list = await _db.fetchDemandesForUser(userId);
-    return list.map(DemandeServiceModel.fromMap).toList();
+  Future<DemandeServiceSnapshot> getDemandesForUser(String userId) async {
+    try {
+      final rows = await _db.fetchDemandesForUser(userId);
+      try {
+        await _saveCachedDemandes(userId, rows);
+      } catch (error) {
+        debugPrint('Caching requests for offline use failed: $error');
+      }
+      return DemandeServiceSnapshot(
+        rows.map(DemandeServiceModel.fromMap).toList(),
+        isOffline: false,
+      );
+    } on DatabaseOperationException catch (error) {
+      final canUseCache =
+          error.isConnectivityFailure ||
+          (error.statusCode != null && error.statusCode! >= 500);
+      if (!canUseCache) rethrow;
+      final cachedRows = await _getCachedDemandes(userId);
+      return DemandeServiceSnapshot(
+        cachedRows.map(DemandeServiceModel.fromMap).toList(),
+        isOffline: true,
+      );
+    }
+  }
+
+  Future<void> _saveCachedDemandes(
+    String userId,
+    List<Map<String, dynamic>> demandes,
+  ) async {
+    if (kIsWeb) {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(
+        '$_webRequestsCacheKey$userId',
+        jsonEncode(demandes),
+      );
+      return;
+    }
+    await _localDb.cacheDemandesForUser(userId, demandes);
+  }
+
+  Future<List<Map<String, dynamic>>> _getCachedDemandes(String userId) async {
+    if (!kIsWeb) return _localDb.fetchCachedDemandesForUser(userId);
+
+    final preferences = await SharedPreferences.getInstance();
+    final stored = preferences.getString('$_webRequestsCacheKey$userId');
+    if (stored == null) return [];
+    final decoded = jsonDecode(stored);
+    if (decoded is! List) {
+      throw const FormatException('Cached requests are invalid.');
+    }
+    return decoded.map((item) {
+      if (item is! Map) {
+        throw const FormatException('Cached requests are invalid.');
+      }
+      return Map<String, dynamic>.from(item);
+    }).toList();
   }
 
   Future<DemandeServiceModel> createDemande({
@@ -208,6 +263,13 @@ class DemandeServiceRepository {
 
   Future<void> confirmMission(String missionId) =>
       _db.confirmMission(missionId);
+}
+
+class DemandeServiceSnapshot {
+  final List<DemandeServiceModel> demandes;
+  final bool isOffline;
+
+  const DemandeServiceSnapshot(this.demandes, {required this.isOffline});
 }
 
 class ChatRepository {
@@ -297,174 +359,32 @@ class AvisRepository {
 }
 
 class NotificationRepository {
-  final _db = DbHelper.local;
-  static const _webNotificationsKey = 'mool_task_web_notifications_';
-
-  Future<void> syncInboxNotifications(String userId) async {
-    if (await currentUserId() != userId) return;
-    final remote = await ApiDbHelper.instance.fetchNotificationInbox();
-    final ids = <String>[];
-    for (final notification in remote) {
-      final id = notification['id']?.toString();
-      if (id == null) continue;
-      await saveNotification(
-        title: notification['titre']?.toString(),
-        body: notification['corps']?.toString(),
-        type: notification['type']?.toString(),
-        eventId: id,
-        recipientId: notification['utilisateurid']?.toString(),
-        serviceId: notification['serviceid']?.toString(),
-        authenticatedUserId: userId,
-      );
-      ids.add(id);
-    }
-    await ApiDbHelper.instance.acknowledgeNotificationInbox(ids);
-  }
-
-  Future<List<Map<String, dynamic>>> _getWebNotifications(String userId) async {
-    final preferences = await SharedPreferences.getInstance();
-    final stored = preferences.getString('$_webNotificationsKey$userId');
-    if (stored == null) return [];
-    final decoded = jsonDecode(stored);
-    if (decoded is! List) {
-      throw const FormatException('Stored web notifications are invalid.');
-    }
-    return decoded
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
-  }
-
-  Future<void> _saveWebNotifications(
-    String userId,
-    List<Map<String, dynamic>> notifications,
-  ) async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setString(
-      '$_webNotificationsKey$userId',
-      jsonEncode(notifications),
-    );
-  }
+  final _db = DbHelper.external;
 
   Future<List<NotificationPgModel>> getNotifications(
     String userId, {
     int limit = 50,
     int offset = 0,
   }) async {
-    final list = kIsWeb
-        ? (await _getWebNotifications(
-            userId,
-          )).reversed.skip(offset).take(limit).toList()
-        : await _db.fetchNotificationsForUser(
-            userId,
-            limit: limit,
-            offset: offset,
-          );
+    final list = await _db.fetchNotificationsForUser(
+      userId,
+      limit: limit,
+      offset: offset,
+    );
     return list.map(NotificationPgModel.fromMap).toList();
   }
 
-  Future<void> markRead(String notificationId) async {
-    if (!kIsWeb) {
-      await _db.markNotificationRead(notificationId);
-      return;
-    }
-    final userId = await currentUserId();
-    if (userId == null) throw StateError('Please sign in to continue.');
-    final notifications = await _getWebNotifications(userId);
-    for (final notification in notifications) {
-      if (notification['id'] == notificationId) {
-        notification['lule'] = DateTime.now().toIso8601String();
-        break;
-      }
-    }
-    await _saveWebNotifications(userId, notifications);
-  }
+  Future<void> markRead(String notificationId) =>
+      _db.markNotificationRead(notificationId);
 
-  Future<void> markAllRead() async {
-    if (!kIsWeb) {
-      await _db.markAllNotificationsRead();
-      return;
-    }
-    final userId = await currentUserId();
-    if (userId == null) throw StateError('Please sign in to continue.');
-    final now = DateTime.now().toIso8601String();
-    final notifications = await _getWebNotifications(userId);
-    for (final notification in notifications) {
-      notification['lule'] ??= now;
-    }
-    await _saveWebNotifications(userId, notifications);
-  }
+  Future<void> markAllRead() => _db.markAllNotificationsRead();
 
-  Future<void> deleteNotification(String notificationId) async {
-    if (!kIsWeb) {
-      await LocalDbHelper.instance.deleteNotification(notificationId);
-      return;
-    }
-
-    final userId = await currentUserId();
-    if (userId == null) throw StateError('Please sign in to continue.');
-    final notifications = await _getWebNotifications(userId);
-    notifications.removeWhere(
-      (notification) => notification['id'] == notificationId,
-    );
-    await _saveWebNotifications(userId, notifications);
-  }
-
-  /// Enregistre un message push reçu (titre + message) pour l'utilisateur
-  /// connecté.
-  Future<void> saveNotification({
-    String? title,
-    String? body,
-    String? type,
-    String? eventId,
-    String? recipientId,
-    String? serviceId,
-    String? authenticatedUserId,
-  }) async {
-    final userId = authenticatedUserId ?? await currentUserId();
-    if (userId == null) throw StateError('Please sign in to continue.');
-    if (recipientId != null && recipientId != userId) return;
-    if (kIsWeb) {
-      final notifications = await _getWebNotifications(userId);
-      if (eventId != null &&
-          notifications.any(
-            (notification) => notification['sourceid'] == eventId,
-          )) {
-        return;
-      }
-      final validTypes = {
-        'nouvelle_demande',
-        'message',
-        'confirmation',
-        'rappel',
-        'termine',
-      };
-      notifications.add({
-        'id': DateTime.now().microsecondsSinceEpoch.toString(),
-        'utilisateurid': userId,
-        'serviceid': null,
-        'type': validTypes.contains(type) ? type : 'message',
-        'titre': title,
-        'corps': body,
-        'sourceid': eventId,
-        'envoyele': DateTime.now().toIso8601String(),
-        'lule': null,
-      });
-      await _saveWebNotifications(userId, notifications);
-      return;
-    }
-    await LocalDbHelper.instance.insertNotification(
-      type: type,
-      titre: title,
-      corps: body,
-      serviceId: serviceId,
-      sourceId: eventId,
-      expectedUserId: recipientId,
-    );
-  }
+  Future<void> deleteNotification(String notificationId) =>
+      _db.deleteNotification(notificationId);
 
   /// Id de l'utilisateur connecté, ou null si personne n'est connecté.
   Future<String?> currentUserId() async {
-    final user = await (kIsWeb ? DbHelper.external : _db).getCurrentUser();
+    final user = await _db.getCurrentUser();
     return user?['id']?.toString();
   }
 }

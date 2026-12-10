@@ -9,30 +9,12 @@ import 'package:mool_e_task/core/database/api_dbhelper.dart';
 import 'package:mool_e_task/core/database/local_dbhelper.dart';
 
 typedef FcmMessageCallback =
-    Future<void> Function({
-      String? title,
-      String? body,
-      String? type,
-      String? eventId,
-      String? recipientId,
-      String? serviceId,
-    });
+    Future<void> Function({String? recipientId});
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
-  final eventId = message.data['eventId']?.toString() ?? message.messageId;
-  final recipientId = message.data['recipientId']?.toString();
-  if (recipientId == null) return;
-  await LocalDbHelper.instance.insertNotification(
-    titre: message.notification?.title ?? message.data['title']?.toString(),
-    corps: message.notification?.body ?? message.data['body']?.toString(),
-    type: message.data['type']?.toString(),
-    serviceId: message.data['serviceId']?.toString(),
-    sourceId: eventId,
-    expectedUserId: recipientId,
-  );
 }
 
 class FcmService {
@@ -144,12 +126,7 @@ class FcmService {
     if (id != null && !_handledIds.add(id)) return;
 
     await _onMessage?.call(
-      title: message.notification?.title ?? message.data['title']?.toString(),
-      body: message.notification?.body ?? message.data['body']?.toString(),
-      type: message.data['type']?.toString(),
-      eventId: message.data['eventId']?.toString() ?? id,
       recipientId: message.data['recipientId']?.toString(),
-      serviceId: message.data['serviceId']?.toString(),
     );
   }
 }

@@ -297,6 +297,7 @@
   "statusPending": "قيد الانتظار",
   "statusArchived": "المؤرشفة",
   "noRequestsHereYet": "لا توجد أي طلبات هنا حالياً.",
+  "offlineRequestsReadOnly": "أنت غير متصل. يتم عرض آخر الطلبات التي تمت مزامنتها. يلزم الاتصال لقبول الطلب أو رفضه.",
   "problemWithRequest": "هل لديك مشكلة مع أحد الطلبات؟",
   "assistanceLink": "المساعدة",
   "demandTab": "طلب",

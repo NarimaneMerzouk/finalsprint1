@@ -196,6 +196,31 @@ void main() {
     },
   );
 
+  test('keeps the last synced requests per user for offline reads', () async {
+    SharedPreferences.setMockInitialValues({});
+    final directory = await Directory.systemTemp.createTemp(
+      'mool-e-task-request-cache-',
+    );
+    final db = LocalDbHelper.forTesting(p.join(directory.path, 'test.db'));
+    addTearDown(() async {
+      await db.close();
+      if (await directory.exists()) await directory.delete(recursive: true);
+    });
+
+    await db.cacheDemandesForUser('user-a', [
+      {'id': 'request-1', 'statut': 'en_attente'},
+      {'id': 'request-2', 'statut': 'acceptee'},
+    ]);
+    await db.cacheDemandesForUser('user-a', [
+      {'id': 'request-3', 'statut': 'en_cours'},
+    ]);
+
+    expect(await db.fetchCachedDemandesForUser('user-a'), [
+      {'id': 'request-3', 'statut': 'en_cours'},
+    ]);
+    expect(await db.fetchCachedDemandesForUser('user-b'), isEmpty);
+  });
+
   test(
     'supports local service, request, chat, mission, and review workflows',
     () async {

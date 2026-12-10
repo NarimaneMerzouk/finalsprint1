@@ -4,8 +4,8 @@ class NotificationPgModel {
   final String? serviceId;
   final String
   type; // 'nouvelle_demande', 'message', 'confirmation', 'rappel', 'termine'
-  final String? titre; // vrai titre reçu (push Firebase)
-  final String? corps; // vrai message reçu (push Firebase)
+  final String? titre;
+  final String? corps;
   final DateTime envoyeLe;
   final DateTime? luLe;
 

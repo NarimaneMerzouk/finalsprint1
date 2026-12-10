@@ -26,42 +26,16 @@ class NotificationsError extends NotificationsState {
   const NotificationsError(this.message);
 }
 
-class _PendingMessage {
-  final String? title;
-  final String? body;
-  final String? type;
-  final String? eventId;
-  final String? recipientId;
-  final String? serviceId;
-  const _PendingMessage({
-    this.title,
-    this.body,
-    this.type,
-    this.eventId,
-    this.recipientId,
-    this.serviceId,
-  });
-}
-
 class NotificationsCubit extends Cubit<NotificationsState> {
   final NotificationRepository _repository;
   String? _userId;
-  final List<_PendingMessage> _pending = [];
   Timer? _pollTimer;
   bool _pollInProgress = false;
   bool _loading = false;
-  late final StreamSubscription<void> _notificationChanges;
 
   NotificationsCubit({NotificationRepository? repository})
     : _repository = repository ?? NotificationRepository(),
-      super(const NotificationsInitial()) {
-    _notificationChanges = LocalDbHelper.notificationChanges.listen((_) {
-      final userId = _userId;
-      if (userId != null) {
-        unawaited(loadNotifications(userId, silent: true));
-      }
-    });
-  }
+      super(const NotificationsInitial());
 
   int get unreadCount {
     final current = state;
@@ -85,12 +59,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     _loading = true;
     if (!silent) emit(const NotificationsLoading());
     try {
-      await _savePendingFor(userId);
-      try {
-        await _repository.syncInboxNotifications(userId);
-      } catch (error) {
-        debugPrint('Syncing in-app notifications failed: $error');
-      }
       if (_userId != userId) return;
       final notifications = await _repository.getNotifications(
         userId,
@@ -153,58 +121,15 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   }
 
   /// Called when Firebase delivers a message to this application.
-  Future<void> onFcmMessage({
-    String? title,
-    String? body,
-    String? type,
-    String? eventId,
-    String? recipientId,
-    String? serviceId,
-  }) async {
+  Future<void> onFcmMessage({String? recipientId}) async {
     try {
       final userId = _userId ?? await _repository.currentUserId();
-      if (userId == null) {
-        _pending.add(
-          _PendingMessage(
-            title: title,
-            body: body,
-            type: type,
-            eventId: eventId,
-            recipientId: recipientId,
-            serviceId: serviceId,
-          ),
-        );
-        return;
-      }
+      if (userId == null) return;
       if (recipientId != null && recipientId != userId) return;
       _userId = userId;
-      await _repository.saveNotification(
-        title: title,
-        body: body,
-        type: type,
-        eventId: eventId,
-        recipientId: recipientId,
-        serviceId: serviceId,
-        authenticatedUserId: userId,
-      );
       await loadNotifications(userId, silent: true);
     } catch (e) {
-      debugPrint('Saving Firebase notification failed: $e');
-    }
-  }
-
-  Future<void> _savePendingFor(String userId) async {
-    for (final message in List<_PendingMessage>.from(_pending)) {
-      await _repository.saveNotification(
-        title: message.title,
-        body: message.body,
-        type: message.type,
-        eventId: message.eventId,
-        recipientId: message.recipientId,
-        serviceId: message.serviceId,
-        authenticatedUserId: userId,
-      );
-      _pending.remove(message);
+      debugPrint('Loading Firebase notification failed: $e');
     }
   }
 
@@ -213,7 +138,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     _pollTimer?.cancel();
     _pollTimer = null;
     _userId = null;
-    _pending.clear();
     _pollInProgress = false;
     if (!isClosed) emit(const NotificationsInitial());
   }
@@ -230,7 +154,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   @override
   Future<void> close() async {
     _pollTimer?.cancel();
-    await _notificationChanges.cancel();
     await super.close();
   }
 }

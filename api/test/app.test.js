@@ -62,8 +62,10 @@ test('protected API routes reject unauthenticated callers', async () => {
     { path: '/api/devices/fcm-token', method: 'DELETE' },
     { path: '/api/notifications/inbox', method: 'GET' },
     { path: '/api/notifications/inbox/ack', method: 'POST' },
+    { path: '/api/notifications', method: 'GET' },
     { path: '/api/notifications/read-all', method: 'PATCH' },
     { path: '/api/notifications/test-id/read', method: 'PATCH' },
+    { path: '/api/notifications/test-id', method: 'DELETE' },
   ];
   for (const route of cases) {
     const response = await fetch(`${baseUrl}${route.path}`, {
@@ -480,6 +482,121 @@ test('sending a chat message persists it for a conversation participant', async 
       statement.includes('FROM public.notification_outbox') &&
       statement.includes('WHERE utilisateurid = $1 AND synchronisee IS NULL') &&
       params[0] === 'recipient-id'));
+  });
+
+  test('notification history returns full outbox records for the signed-in user', async () => {
+    let captured;
+    await withDatabaseQuery(async (sql, params = []) => {
+      captured = {
+        statement: sql.replace(/\s+/g, ' ').trim(),
+        params,
+      };
+      return {
+        rows: [{
+          id: 'event-id',
+          utilisateurid: 'recipient-id',
+          serviceid: 'service-id',
+          type: 'message',
+          titre: 'Nouveau message',
+          corps: 'Vous avez reçu un nouveau message.',
+          envoyele: '2026-12-10T12:00:00.000Z',
+          lule: null,
+        }],
+      };
+    }, async () => {
+      const response = await fetch(`${baseUrl}/api/notifications`, {
+        headers: {
+          Authorization: `Bearer ${createAccessToken('recipient-id')}`,
+        },
+      });
+      assert.equal(response.status, 200);
+      const [notification] = await response.json();
+      assert.equal(notification.titre, 'Nouveau message');
+      assert.equal(notification.corps, 'Vous avez reçu un nouveau message.');
+      assert.equal(notification.lule, null);
+    });
+
+    assert.ok(captured.statement.includes('FROM public.notification_outbox'));
+    assert.ok(captured.statement.includes('WHERE utilisateurid = $1'));
+    assert.deepEqual(captured.params, ['recipient-id', 50, 0]);
+  });
+
+  test('marking a notification read updates the external record for its owner', async () => {
+    let captured;
+    await withDatabaseQuery(async (sql, params = []) => {
+      captured = {
+        statement: sql.replace(/\s+/g, ' ').trim(),
+        params,
+      };
+      return { rows: [{ id: 'event-id' }] };
+    }, async () => {
+      const response = await fetch(
+        `${baseUrl}/api/notifications/event-id/read`,
+        {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${createAccessToken('recipient-id')}`,
+          },
+        },
+      );
+      assert.equal(response.status, 200);
+    });
+
+    assert.ok(captured.statement.startsWith('UPDATE public.notification_outbox'));
+    assert.ok(captured.statement.includes('WHERE id = $1 AND utilisateurid = $2'));
+    assert.deepEqual(captured.params, ['event-id', 'recipient-id']);
+  });
+
+  test('marking all notifications read updates the external inbox', async () => {
+    let captured;
+    await withDatabaseQuery(async (sql, params = []) => {
+      captured = {
+        statement: sql.replace(/\s+/g, ' ').trim(),
+        params,
+      };
+      return { rows: [] };
+    }, async () => {
+      const response = await fetch(
+        `${baseUrl}/api/notifications/read-all`,
+        {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${createAccessToken('recipient-id')}`,
+          },
+        },
+      );
+      assert.equal(response.status, 200);
+    });
+
+    assert.ok(captured.statement.startsWith('UPDATE public.notification_outbox'));
+    assert.ok(captured.statement.includes('WHERE utilisateurid = $1 AND lule IS NULL'));
+    assert.deepEqual(captured.params, ['recipient-id']);
+  });
+
+  test('deleting a notification is limited to its owner', async () => {
+    let captured;
+    await withDatabaseQuery(async (sql, params = []) => {
+      captured = {
+        statement: sql.replace(/\s+/g, ' ').trim(),
+        params,
+      };
+      return { rows: [{ id: 'event-id' }] };
+    }, async () => {
+      const response = await fetch(
+        `${baseUrl}/api/notifications/event-id`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${createAccessToken('recipient-id')}`,
+          },
+        },
+      );
+      assert.equal(response.status, 204);
+    });
+
+    assert.ok(captured.statement.startsWith('DELETE FROM public.notification_outbox'));
+    assert.ok(captured.statement.includes('WHERE id = $1 AND utilisateurid = $2'));
+    assert.deepEqual(captured.params, ['event-id', 'recipient-id']);
   });
 
   test('notification inbox acknowledgements are restricted to the signed-in user', async () => {

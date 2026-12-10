@@ -122,6 +122,8 @@ abstract class DatabaseBackend {
 
   Future<void> markAllNotificationsRead();
 
+  Future<void> deleteNotification(String notificationId);
+
   Future<List<Map<String, dynamic>>> fetchPlacementsPublicitaires({
     String? emplacement,
   });

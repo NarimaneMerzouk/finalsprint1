@@ -877,10 +877,11 @@ app.get('/api/notifications', requireAuth, async (req, res) => {
   const limit = numberParam(req.query.limit, 50, 1, 100);
   const offset = numberParam(req.query.offset, 0, 0, 10_000_000);
   const result = await pool.query(
-    `SELECT id, utilisateurid, serviceid, type, envoyele, lule
-     FROM public.notifications
+    `SELECT id, utilisateurid, serviceid, type, titre, corps,
+            creele AS envoyele, lule
+     FROM public.notification_outbox
      WHERE utilisateurid = $1
-     ORDER BY envoyele DESC
+     ORDER BY creele DESC
      LIMIT $2 OFFSET $3`,
     [req.auth.userId, limit, offset],
   );
@@ -926,7 +927,7 @@ app.post('/api/notifications/inbox/ack', requireAuth, async (req, res) => {
 
 app.patch('/api/notifications/read-all', requireAuth, async (req, res) => {
   await pool.query(
-    `UPDATE public.notifications
+    `UPDATE public.notification_outbox
      SET lule = NOW()
      WHERE utilisateurid = $1 AND lule IS NULL`,
     [req.auth.userId],
@@ -936,7 +937,7 @@ app.patch('/api/notifications/read-all', requireAuth, async (req, res) => {
 
 app.patch('/api/notifications/:id/read', requireAuth, async (req, res) => {
   const result = await pool.query(
-    `UPDATE public.notifications
+    `UPDATE public.notification_outbox
      SET lule = NOW()
      WHERE id = $1 AND utilisateurid = $2
      RETURNING id`,
@@ -944,6 +945,17 @@ app.patch('/api/notifications/:id/read', requireAuth, async (req, res) => {
   );
   if (!result.rows[0]) throw new ApiError(404, 'Notification not found.');
   return res.json({ status: 'ok' });
+});
+
+app.delete('/api/notifications/:id', requireAuth, async (req, res) => {
+  const result = await pool.query(
+    `DELETE FROM public.notification_outbox
+     WHERE id = $1 AND utilisateurid = $2
+     RETURNING id`,
+    [req.params.id, req.auth.userId],
+  );
+  if (!result.rows[0]) throw new ApiError(404, 'Notification not found.');
+  return res.status(204).end();
 });
 
 app.get('/api/placements', async (req, res) => {

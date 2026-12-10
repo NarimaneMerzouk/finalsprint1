@@ -1322,6 +1322,12 @@ abstract class AppLocalizations {
   /// **'Aucune demande ici pour le moment.'**
   String get noRequestsHereYet;
 
+  /// No description provided for @offlineRequestsReadOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne : dernières demandes synchronisées affichées. Les actions nécessitent une connexion.'**
+  String get offlineRequestsReadOnly;
+
   /// No description provided for @problemWithRequest.
   ///
   /// In fr, this message translates to:

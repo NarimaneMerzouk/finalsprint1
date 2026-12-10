@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -26,7 +27,7 @@ class LocalDbHelper extends DatabaseBackend {
       LocalDbHelper._(databasePath: databasePath);
 
   static const _databaseName = 'mool_e_task.db';
-  static const _databaseVersion = 5;
+  static const _databaseVersion = 6;
   static const _userIdKey = 'mool_task_local_user_id';
 
   final String? _testDatabasePath;
@@ -83,6 +84,17 @@ class LocalDbHelper extends DatabaseBackend {
             'CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_source '
             'ON notifications(sourceid) WHERE sourceid IS NOT NULL',
           );
+        }
+        if (oldVersion < 6) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS demandes_service_cache (
+              utilisateurid TEXT NOT NULL,
+              demandeid TEXT NOT NULL,
+              ordre INTEGER NOT NULL,
+              payload TEXT NOT NULL,
+              PRIMARY KEY (utilisateurid, demandeid)
+            )
+          ''');
         }
       },
     );
@@ -159,6 +171,11 @@ class LocalDbHelper extends DatabaseBackend {
         creele TEXT NOT NULL, repondule TEXT,
         demandeurid TEXT NOT NULL REFERENCES utilisateurs(id),
         prestataireid TEXT NOT NULL REFERENCES utilisateurs(id)
+      )''',
+      '''CREATE TABLE demandes_service_cache (
+        utilisateurid TEXT NOT NULL, demandeid TEXT NOT NULL,
+        ordre INTEGER NOT NULL, payload TEXT NOT NULL,
+        PRIMARY KEY (utilisateurid, demandeid)
       )''',
       '''CREATE TABLE missions (
         id TEXT PRIMARY KEY NOT NULL, demandeid TEXT NOT NULL UNIQUE
@@ -728,6 +745,49 @@ class LocalDbHelper extends DatabaseBackend {
     return result;
   }
 
+  Future<void> cacheDemandesForUser(
+    String userId,
+    List<Map<String, dynamic>> demandes,
+  ) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete(
+        'demandes_service_cache',
+        where: 'utilisateurid = ?',
+        whereArgs: [userId],
+      );
+      for (var index = 0; index < demandes.length; index++) {
+        final demande = demandes[index];
+        final demandeId = demande['id']?.toString();
+        if (demandeId == null) continue;
+        await txn.insert('demandes_service_cache', {
+          'utilisateurid': userId,
+          'demandeid': demandeId,
+          'ordre': index,
+          'payload': jsonEncode(demande),
+        });
+      }
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> fetchCachedDemandesForUser(
+    String userId,
+  ) async {
+    final rows = await (await _db).query(
+      'demandes_service_cache',
+      where: 'utilisateurid = ?',
+      whereArgs: [userId],
+      orderBy: 'ordre',
+    );
+    return rows.map((row) {
+      final payload = jsonDecode(row['payload'] as String);
+      if (payload is! Map) {
+        throw const FormatException('Cached requests are invalid.');
+      }
+      return Map<String, dynamic>.from(payload);
+    }).toList();
+  }
+
   Future<void> _addNotification(
     DatabaseExecutor db, {
     required String userId,
@@ -1205,6 +1265,7 @@ class LocalDbHelper extends DatabaseBackend {
     );
   }
 
+  @override
   Future<void> deleteNotification(String notificationId) async {
     final userId = await _requireCurrentUserId();
     final deleted = await (await _db).delete(

@@ -15,7 +15,9 @@ class DemandesServiceLoading extends DemandesServiceState {
 
 class DemandesServiceLoaded extends DemandesServiceState {
   final List<DemandeServiceModel> demandes;
-  const DemandesServiceLoaded(this.demandes);
+  final bool isOffline;
+
+  const DemandesServiceLoaded(this.demandes, {this.isOffline = false});
 }
 
 class DemandeCreatedSuccess extends DemandesServiceState {
@@ -38,8 +40,10 @@ class DemandesServiceCubit extends Cubit<DemandesServiceState> {
   Future<void> loadDemandes(String userId) async {
     emit(const DemandesServiceLoading());
     try {
-      final demandes = await _repository.getDemandesForUser(userId);
-      emit(DemandesServiceLoaded(demandes));
+      final snapshot = await _repository.getDemandesForUser(userId);
+      emit(
+        DemandesServiceLoaded(snapshot.demandes, isOffline: snapshot.isOffline),
+      );
     } catch (e) {
       emit(DemandesServiceError('Erreur chargement des demandes: $e'));
     }
@@ -83,10 +87,7 @@ class DemandesServiceCubit extends Cubit<DemandesServiceState> {
     }
   }
 
-  Future<void> confirmMission(
-    String missionId,
-    String userId,
-  ) async {
+  Future<void> confirmMission(String missionId, String userId) async {
     try {
       await _repository.confirmMission(missionId);
       await loadDemandes(userId);

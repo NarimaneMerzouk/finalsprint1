@@ -74,6 +74,9 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
     final message = state is DemandesServiceError
         ? state.message
         : successMessage;
+    if (state is! DemandesServiceError && status == 'acceptee') {
+      setState(() => _statusTab = 0);
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -135,6 +138,8 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
     final allRequests = requestsState is DemandesServiceLoaded
         ? requestsState.demandes
         : const <DemandeServiceModel>[];
+    final isOffline =
+        requestsState is DemandesServiceLoaded && requestsState.isOffline;
     final isProviderTab = _topTab == 1;
     final filtered = allRequests.where((request) {
       final belongsToUser = isProviderTab
@@ -155,6 +160,15 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
           children: [
             _buildTopTabs(t),
             const SizedBox(height: 12),
+            if (isOffline) ...[
+              Text(
+                t.offlineRequestsReadOnly,
+                style: styling.caption_small.copyWith(
+                  color: styling.text_secondary,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             _buildStatusTabs(t, allRequests, userId),
             const SizedBox(height: 16),
             if (requestsState is DemandesServiceLoading ||
@@ -185,7 +199,7 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
               )
             else
               for (final request in filtered) ...[
-                _requestCard(t, request, isProviderTab),
+                _requestCard(t, request, isProviderTab, isOffline),
                 const SizedBox(height: 14),
               ],
           ],
@@ -285,6 +299,7 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
     AppLocalizations t,
     DemandeServiceModel request,
     bool isProvider,
+    bool isOffline,
   ) {
     final status = _status(request);
     final otherName = isProvider
@@ -359,11 +374,13 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: () => _updateStatus(
-                      request,
-                      'acceptee',
-                      t.requestAcceptedSnack,
-                    ),
+                    onPressed: isOffline
+                        ? null
+                        : () => _updateStatus(
+                            request,
+                            'acceptee',
+                            t.requestAcceptedSnack,
+                          ),
                     icon: const Icon(Icons.check),
                     label: Text(t.acceptButton),
                     style: FilledButton.styleFrom(
@@ -374,11 +391,13 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => _updateStatus(
-                      request,
-                      'refusee',
-                      t.requestDeclinedSnack,
-                    ),
+                    onPressed: isOffline
+                        ? null
+                        : () => _updateStatus(
+                            request,
+                            'refusee',
+                            t.requestDeclinedSnack,
+                          ),
                     child: Text(t.declineButton),
                   ),
                 ),
@@ -388,7 +407,7 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => _openClosure(request),
+                onPressed: isOffline ? null : () => _openClosure(request),
                 icon: const Icon(Icons.check_circle_outline),
                 label: Text(t.seeDetailsButton),
                 style: FilledButton.styleFrom(
@@ -400,7 +419,7 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => _openReview(request),
+                onPressed: isOffline ? null : () => _openReview(request),
                 icon: const Icon(Icons.star_outline_rounded),
                 label: Text(t.leaveReviewTitle),
               ),
@@ -421,11 +440,13 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: FilledButton(
-                    onPressed: () => _updateStatus(
-                      request,
-                      'terminee',
-                      t.missionCompleted,
-                    ),
+                    onPressed: isOffline
+                        ? null
+                        : () => _updateStatus(
+                            request,
+                            'terminee',
+                            t.missionCompleted,
+                          ),
                     style: FilledButton.styleFrom(
                       backgroundColor: styling.green,
                     ),

@@ -6,10 +6,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mool_e_task/core/database/database_backend.dart';
 
 class DatabaseOperationException implements Exception {
-  const DatabaseOperationException(this.message, {this.statusCode});
+  const DatabaseOperationException(
+    this.message, {
+    this.statusCode,
+    this.isConnectivityFailure = false,
+  });
 
   final String message;
   final int? statusCode;
+  final bool isConnectivityFailure;
 
   @override
   String toString() => message;
@@ -147,11 +152,18 @@ class ApiDbHelper extends DatabaseBackend {
       if (error is TimeoutException) {
         throw const DatabaseOperationException(
           'The service took too long to respond. Please try again.',
+          isConnectivityFailure: true,
         );
       }
       if (error is FormatException) {
         throw const DatabaseOperationException(
           'The service returned an invalid response.',
+        );
+      }
+      if (error is http.ClientException) {
+        throw const DatabaseOperationException(
+          _databaseErrorMessage,
+          isConnectivityFailure: true,
         );
       }
       throw const DatabaseOperationException(_databaseErrorMessage);
@@ -538,6 +550,14 @@ class ApiDbHelper extends DatabaseBackend {
   @override
   Future<void> markAllNotificationsRead() async {
     await _request('PATCH', '/notifications/read-all');
+  }
+
+  @override
+  Future<void> deleteNotification(String notificationId) async {
+    await _request(
+      'DELETE',
+      '/notifications/${Uri.encodeComponent(notificationId)}',
+    );
   }
 
   @override

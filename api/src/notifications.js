@@ -32,12 +32,17 @@ export async function ensureNotificationSchema() {
       prochaine_tentative timestamptz NOT NULL DEFAULT now(),
       tentatives integer NOT NULL DEFAULT 0,
       livreele timestamptz,
-      synchronisee timestamptz
+      synchronisee timestamptz,
+      lule timestamptz
     )
   `);
   await pool.query(
     `ALTER TABLE public.notification_outbox
      ADD COLUMN IF NOT EXISTS synchronisee timestamptz`,
+  );
+  await pool.query(
+    `ALTER TABLE public.notification_outbox
+     ADD COLUMN IF NOT EXISTS lule timestamptz`,
   );
   await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_notification_outbox_pending
