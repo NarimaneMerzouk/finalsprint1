@@ -681,8 +681,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noRequestsHereYet => 'Aucune demande ici pour le moment.';
 
   @override
-  String get offlineRequestsReadOnly =>
-      'Hors ligne : dernières demandes synchronisées affichées. Les actions nécessitent une connexion.';
+  String get offlineRequestsSavedLocally =>
+      'Hors ligne : les demandes et modifications sont enregistrées localement. Synchronisation automatique au retour de la connexion.';
 
   @override
   String get problemWithRequest => 'Un problème avec une demande ?';

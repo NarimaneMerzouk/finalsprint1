@@ -27,7 +27,7 @@ class LocalDbHelper extends DatabaseBackend {
       LocalDbHelper._(databasePath: databasePath);
 
   static const _databaseName = 'mool_e_task.db';
-  static const _databaseVersion = 6;
+  static const _databaseVersion = 7;
   static const _userIdKey = 'mool_task_local_user_id';
 
   final String? _testDatabasePath;
@@ -93,6 +93,17 @@ class LocalDbHelper extends DatabaseBackend {
               ordre INTEGER NOT NULL,
               payload TEXT NOT NULL,
               PRIMARY KEY (utilisateurid, demandeid)
+            )
+          ''');
+        }
+        if (oldVersion < 7) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS demandes_service_pending_status (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              utilisateurid TEXT NOT NULL,
+              demandeid TEXT NOT NULL,
+              statut TEXT NOT NULL,
+              creele TEXT NOT NULL
             )
           ''');
         }
@@ -176,6 +187,11 @@ class LocalDbHelper extends DatabaseBackend {
         utilisateurid TEXT NOT NULL, demandeid TEXT NOT NULL,
         ordre INTEGER NOT NULL, payload TEXT NOT NULL,
         PRIMARY KEY (utilisateurid, demandeid)
+      )''',
+      '''CREATE TABLE demandes_service_pending_status (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        utilisateurid TEXT NOT NULL, demandeid TEXT NOT NULL,
+        statut TEXT NOT NULL, creele TEXT NOT NULL
       )''',
       '''CREATE TABLE missions (
         id TEXT PRIMARY KEY NOT NULL, demandeid TEXT NOT NULL UNIQUE
@@ -788,6 +804,101 @@ class LocalDbHelper extends DatabaseBackend {
     }).toList();
   }
 
+  Future<String> updateCachedDemandeStatus({
+    required String userId,
+    required String demandeId,
+    required String statut,
+    required bool queueForSync,
+  }) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        'demandes_service_cache',
+        where: 'utilisateurid = ? AND demandeid = ?',
+        whereArgs: [userId, demandeId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        if (queueForSync) {
+          throw StateError('Request is not available in the offline cache.');
+        }
+        return '';
+      }
+
+      final decoded = jsonDecode(rows.single['payload'] as String);
+      if (decoded is! Map) {
+        throw const FormatException('Cached request is invalid.');
+      }
+      final demande = Map<String, dynamic>.from(decoded);
+      _validateCachedDemandeTransition(demande, userId, statut);
+      demande['statut'] = statut;
+      demande['repondule'] = _now();
+      if (statut == 'acceptee') demande['missionstatut'] = 'en_cours';
+      if (statut == 'terminee') {
+        demande['missionstatut'] = 'en_attente_de_confirmation';
+      }
+      await txn.update(
+        'demandes_service_cache',
+        {'payload': jsonEncode(demande)},
+        where: 'utilisateurid = ? AND demandeid = ?',
+        whereArgs: [userId, demandeId],
+      );
+      if (!queueForSync) return '';
+
+      final operationId = await txn.insert('demandes_service_pending_status', {
+        'utilisateurid': userId,
+        'demandeid': demandeId,
+        'statut': statut,
+        'creele': _now(),
+      });
+      return operationId.toString();
+    });
+  }
+
+  void _validateCachedDemandeTransition(
+    Map<String, dynamic> demande,
+    String userId,
+    String statut,
+  ) {
+    if (demande['prestataireid']?.toString() != userId) {
+      throw StateError('Only the service provider can update this request.');
+    }
+    final currentStatus = demande['statut']?.toString();
+    final allowed =
+        currentStatus == statut ||
+        ((currentStatus == 'en_attente' || currentStatus == 'attente') &&
+            (statut == 'acceptee' || statut == 'refusee')) ||
+        ((currentStatus == 'acceptee' || currentStatus == 'en_cours') &&
+            (statut == 'terminee' || statut == 'refusee'));
+    if (!allowed) {
+      throw StateError('This request status transition is not allowed.');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchPendingDemandeStatuses(
+    String userId,
+  ) async {
+    final rows = await (await _db).query(
+      'demandes_service_pending_status',
+      where: 'utilisateurid = ?',
+      whereArgs: [userId],
+      orderBy: 'id',
+    );
+    return rows;
+  }
+
+  Future<void> deletePendingDemandeStatus(String operationId) async {
+    final id = int.tryParse(operationId);
+    if (id == null) {
+      throw ArgumentError.value(operationId, 'operationId');
+    }
+    await (await _db).delete(
+      'demandes_service_pending_status',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   Future<void> _addNotification(
     DatabaseExecutor db, {
     required String userId,
@@ -891,6 +1002,17 @@ class LocalDbHelper extends DatabaseBackend {
       if (demande['prestataireid'] != userId) {
         throw StateError('Only the service provider can update this request.');
       }
+      final currentStatus = demande['statut'] as String;
+      final allowedTransition =
+          currentStatus == statut ||
+          ((currentStatus == 'en_attente' || currentStatus == 'attente') &&
+              (statut == 'acceptee' || statut == 'refusee')) ||
+          ((currentStatus == 'acceptee' || currentStatus == 'en_cours') &&
+              (statut == 'terminee' || statut == 'refusee'));
+      if (!allowedTransition) {
+        throw StateError('This request status transition is not allowed.');
+      }
+      if (currentStatus == statut) return;
       final now = _now();
       await txn.update(
         'demandes_service',

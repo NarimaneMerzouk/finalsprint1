@@ -37,8 +37,8 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
   }
 
   int _status(DemandeServiceModel demande) => switch (demande.statut) {
-        'acceptee' => 0,
-        'en_attente' => 1,
+        'acceptee' || 'en_cours' => 0,
+        'en_attente' || 'attente' => 1,
         _ => 2,
       };
 
@@ -74,8 +74,12 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
     final message = state is DemandesServiceError
         ? state.message
         : successMessage;
-    if (state is! DemandesServiceError && status == 'acceptee') {
-      setState(() => _statusTab = 0);
+    if (state is! DemandesServiceError) {
+      if (status == 'acceptee') {
+        setState(() => _statusTab = 0);
+      } else if (status == 'terminee' || status == 'refusee') {
+        setState(() => _statusTab = 2);
+      }
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -162,7 +166,7 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
             const SizedBox(height: 12),
             if (isOffline) ...[
               Text(
-                t.offlineRequestsReadOnly,
+                t.offlineRequestsSavedLocally,
                 style: styling.caption_small.copyWith(
                   color: styling.text_secondary,
                 ),
@@ -374,13 +378,11 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: isOffline
-                        ? null
-                        : () => _updateStatus(
-                            request,
-                            'acceptee',
-                            t.requestAcceptedSnack,
-                          ),
+                    onPressed: () => _updateStatus(
+                      request,
+                      'acceptee',
+                      t.requestAcceptedSnack,
+                    ),
                     icon: const Icon(Icons.check),
                     label: Text(t.acceptButton),
                     style: FilledButton.styleFrom(
@@ -391,13 +393,11 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: isOffline
-                        ? null
-                        : () => _updateStatus(
-                            request,
-                            'refusee',
-                            t.requestDeclinedSnack,
-                          ),
+                    onPressed: () => _updateStatus(
+                      request,
+                      'refusee',
+                      t.requestDeclinedSnack,
+                    ),
                     child: Text(t.declineButton),
                   ),
                 ),
@@ -440,18 +440,19 @@ class _MesDemandesScreenState extends State<MesDemandesScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: FilledButton(
-                    onPressed: isOffline
-                        ? null
-                        : () => _updateStatus(
-                            request,
-                            'terminee',
-                            t.missionCompleted,
-                          ),
+                    onPressed: () =>
+                        _updateStatus(request, 'terminee', t.missionCompleted),
                     style: FilledButton.styleFrom(
                       backgroundColor: styling.green,
                     ),
                     child: Text(t.missionCompleted),
                   ),
+                ),
+                IconButton(
+                  tooltip: t.declineButton,
+                  onPressed: () =>
+                      _updateStatus(request, 'refusee', t.requestDeclinedSnack),
+                  icon: const Icon(Icons.close, color: Colors.red),
                 ),
               ],
             )

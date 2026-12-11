@@ -1322,11 +1322,11 @@ abstract class AppLocalizations {
   /// **'Aucune demande ici pour le moment.'**
   String get noRequestsHereYet;
 
-  /// No description provided for @offlineRequestsReadOnly.
+  /// No description provided for @offlineRequestsSavedLocally.
   ///
   /// In fr, this message translates to:
-  /// **'Hors ligne : dernières demandes synchronisées affichées. Les actions nécessitent une connexion.'**
-  String get offlineRequestsReadOnly;
+  /// **'Hors ligne : les demandes et modifications sont enregistrées localement. Synchronisation automatique au retour de la connexion.'**
+  String get offlineRequestsSavedLocally;
 
   /// No description provided for @problemWithRequest.
   ///

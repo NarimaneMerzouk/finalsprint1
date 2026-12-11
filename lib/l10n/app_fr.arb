@@ -297,7 +297,7 @@
   "statusPending": "En attente",
   "statusArchived": "Archivées",
   "noRequestsHereYet": "Aucune demande ici pour le moment.",
-  "offlineRequestsReadOnly": "Hors ligne : dernières demandes synchronisées affichées. Les actions nécessitent une connexion.",
+  "offlineRequestsSavedLocally": "Hors ligne : les demandes et modifications sont enregistrées localement. Synchronisation automatique au retour de la connexion.",
   "problemWithRequest": "Un problème avec une demande ?",
   "assistanceLink": "Assistance",
   "demandTab": "Demande",

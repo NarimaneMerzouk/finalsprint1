@@ -178,13 +178,28 @@ class DemandeServiceRepository {
   final DatabaseBackend _db;
   final _localDb = LocalDbHelper.instance;
   static const _webRequestsCacheKey = 'mool_task_cached_requests_';
+  static const _webPendingStatusesKey = 'mool_task_pending_request_statuses_';
 
   DemandeServiceRepository({DatabaseBackend? backend})
     : _db = backend ?? DbHelper.external;
 
   Future<DemandeServiceSnapshot> getDemandesForUser(String userId) async {
     try {
-      final rows = await _db.fetchDemandesForUser(userId);
+      var rows = await _db.fetchDemandesForUser(userId);
+      if (identical(_db, DbHelper.external)) {
+        final pending = await _getPendingStatuses(userId);
+        for (final operation in pending) {
+          await _db.updateDemandeStatut(
+            operation['demandeid'] as String,
+            operation['statut'] as String,
+          );
+          await _removePendingStatus(
+            userId,
+            operation['operationid'] as String,
+          );
+        }
+        if (pending.isNotEmpty) rows = await _db.fetchDemandesForUser(userId);
+      }
       try {
         await _saveCachedDemandes(userId, rows);
       } catch (error) {
@@ -195,10 +210,7 @@ class DemandeServiceRepository {
         isOffline: false,
       );
     } on DatabaseOperationException catch (error) {
-      final canUseCache =
-          error.isConnectivityFailure ||
-          (error.statusCode != null && error.statusCode! >= 500);
-      if (!canUseCache) rethrow;
+      if (!_canUseOfflineData(error)) rethrow;
       final cachedRows = await _getCachedDemandes(userId);
       return DemandeServiceSnapshot(
         cachedRows.map(DemandeServiceModel.fromMap).toList(),
@@ -257,8 +269,154 @@ class DemandeServiceRepository {
     return DemandeServiceModel.fromMap(map);
   }
 
-  Future<void> changeStatut(String demandeId, String statut) async {
-    await _db.updateDemandeStatut(demandeId, statut);
+  Future<void> changeStatut(
+    String demandeId,
+    String statut,
+    String userId,
+  ) async {
+    if (!identical(_db, DbHelper.external)) {
+      await _db.updateDemandeStatut(demandeId, statut);
+      return;
+    }
+
+    try {
+      await _syncPendingStatuses(userId);
+      await _db.updateDemandeStatut(demandeId, statut);
+      await _cacheDemandeStatus(userId, demandeId, statut, queueForSync: false);
+    } on DatabaseOperationException catch (error) {
+      if (!_canUseOfflineData(error)) rethrow;
+      await _cacheDemandeStatus(userId, demandeId, statut, queueForSync: true);
+    }
+  }
+
+  bool _canUseOfflineData(DatabaseOperationException error) =>
+      error.isConnectivityFailure ||
+      (error.statusCode != null && error.statusCode! >= 500);
+
+  Future<void> _syncPendingStatuses(String userId) async {
+    final pending = await _getPendingStatuses(userId);
+    for (final operation in pending) {
+      await _db.updateDemandeStatut(
+        operation['demandeid'] as String,
+        operation['statut'] as String,
+      );
+      await _removePendingStatus(userId, operation['operationid'] as String);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _getPendingStatuses(String userId) async {
+    if (!kIsWeb) {
+      final rows = await _localDb.fetchPendingDemandeStatuses(userId);
+      return rows
+          .map(
+            (row) => {
+              'operationid': row['id'].toString(),
+              'demandeid': row['demandeid'] as String,
+              'statut': row['statut'] as String,
+            },
+          )
+          .toList();
+    }
+
+    final preferences = await SharedPreferences.getInstance();
+    final stored = preferences.getString('$_webPendingStatusesKey$userId');
+    if (stored == null) return [];
+    final decoded = jsonDecode(stored);
+    if (decoded is! List) {
+      throw const FormatException('Pending request changes are invalid.');
+    }
+    return decoded.map((item) {
+      if (item is! Map) {
+        throw const FormatException('Pending request changes are invalid.');
+      }
+      return Map<String, dynamic>.from(item);
+    }).toList();
+  }
+
+  Future<void> _removePendingStatus(String userId, String operationId) async {
+    if (!kIsWeb) {
+      await _localDb.deletePendingDemandeStatus(operationId);
+      return;
+    }
+
+    final preferences = await SharedPreferences.getInstance();
+    final pending = await _getPendingStatuses(userId);
+    pending.removeWhere((item) => item['operationid'] == operationId);
+    await preferences.setString(
+      '$_webPendingStatusesKey$userId',
+      jsonEncode(pending),
+    );
+  }
+
+  Future<void> _cacheDemandeStatus(
+    String userId,
+    String demandeId,
+    String statut, {
+    required bool queueForSync,
+  }) async {
+    if (!kIsWeb) {
+      await _localDb.updateCachedDemandeStatus(
+        userId: userId,
+        demandeId: demandeId,
+        statut: statut,
+        queueForSync: queueForSync,
+      );
+      return;
+    }
+
+    final requests = await _getCachedDemandes(userId);
+    final index = requests.indexWhere(
+      (request) => request['id']?.toString() == demandeId,
+    );
+    if (index < 0) {
+      if (queueForSync) {
+        throw StateError('Request is not available in the offline cache.');
+      }
+      return;
+    }
+    final request = requests[index];
+    _validateCachedTransition(request, userId, statut);
+    request['statut'] = statut;
+    request['repondule'] = DateTime.now().toIso8601String();
+    if (statut == 'acceptee') request['missionstatut'] = 'en_cours';
+    if (statut == 'terminee') {
+      request['missionstatut'] = 'en_attente_de_confirmation';
+    }
+    if (queueForSync) {
+      final preferences = await SharedPreferences.getInstance();
+      final pending = await _getPendingStatuses(userId);
+      pending.add({
+        'operationid':
+            '${DateTime.now().microsecondsSinceEpoch}-${pending.length}',
+        'demandeid': demandeId,
+        'statut': statut,
+      });
+      await preferences.setString(
+        '$_webPendingStatusesKey$userId',
+        jsonEncode(pending),
+      );
+    }
+    await _saveCachedDemandes(userId, requests);
+  }
+
+  void _validateCachedTransition(
+    Map<String, dynamic> request,
+    String userId,
+    String statut,
+  ) {
+    if (request['prestataireid']?.toString() != userId) {
+      throw StateError('Only the service provider can update this request.');
+    }
+    final currentStatus = request['statut']?.toString();
+    final allowed =
+        currentStatus == statut ||
+        ((currentStatus == 'en_attente' || currentStatus == 'attente') &&
+            (statut == 'acceptee' || statut == 'refusee')) ||
+        ((currentStatus == 'acceptee' || currentStatus == 'en_cours') &&
+            (statut == 'terminee' || statut == 'refusee'));
+    if (!allowed) {
+      throw StateError('This request status transition is not allowed.');
+    }
   }
 
   Future<void> confirmMission(String missionId) =>

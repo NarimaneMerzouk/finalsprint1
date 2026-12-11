@@ -552,7 +552,8 @@ app.patch('/api/demandes/:id/status', requireAuth, async (req, res) => {
     const validTransition =
       (demande.statut === 'en_attente' &&
         ['acceptee', 'refusee'].includes(statut)) ||
-      (demande.statut === 'acceptee' && statut === 'terminee');
+      (demande.statut === 'acceptee' &&
+        ['terminee', 'refusee'].includes(statut));
     if (demande.statut !== statut && !validTransition) {
       throw new ApiError(409, 'This request status transition is not allowed.');
     }

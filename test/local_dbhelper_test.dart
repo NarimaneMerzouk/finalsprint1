@@ -426,4 +426,50 @@ void main() {
       throwsA(isA<StateError>()),
     );
   });
+
+  test(
+    'offline status changes update the cached request and queue in order',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final directory = await Directory.systemTemp.createTemp(
+        'mool-e-task-offline-request-',
+      );
+      final db = LocalDbHelper.forTesting(p.join(directory.path, 'test.db'));
+      addTearDown(() async {
+        await db.close();
+        if (await directory.exists()) await directory.delete(recursive: true);
+      });
+
+      await db.cacheDemandesForUser('provider-id', [
+        {
+          'id': 'request-id',
+          'prestataireid': 'provider-id',
+          'statut': 'en_attente',
+        },
+      ]);
+
+      await db.updateCachedDemandeStatus(
+        userId: 'provider-id',
+        demandeId: 'request-id',
+        statut: 'acceptee',
+        queueForSync: true,
+      );
+      await db.updateCachedDemandeStatus(
+        userId: 'provider-id',
+        demandeId: 'request-id',
+        statut: 'terminee',
+        queueForSync: true,
+      );
+
+      final cached = await db.fetchCachedDemandesForUser('provider-id');
+      expect(cached, hasLength(1));
+      expect(cached.single['statut'], 'terminee');
+      expect(cached.single['missionstatut'], 'en_attente_de_confirmation');
+      final pending = await db.fetchPendingDemandeStatuses('provider-id');
+      expect(pending.map((operation) => operation['statut']).toList(), [
+        'acceptee',
+        'terminee',
+      ]);
+    },
+  );
 }

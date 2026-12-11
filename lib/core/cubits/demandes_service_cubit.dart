@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mool_e_task/core/database/app_repositories.dart';
 
@@ -32,21 +34,59 @@ class DemandesServiceError extends DemandesServiceState {
 
 class DemandesServiceCubit extends Cubit<DemandesServiceState> {
   final DemandeServiceRepository _repository;
+  Timer? _offlineRetryTimer;
+  String? _currentUserId;
+  bool _loading = false;
 
   DemandesServiceCubit({DemandeServiceRepository? repository})
     : _repository = repository ?? DemandeServiceRepository(),
       super(const DemandesServiceInitial());
 
-  Future<void> loadDemandes(String userId) async {
-    emit(const DemandesServiceLoading());
+  Future<void> loadDemandes(String userId, {bool silent = false}) async {
+    if (isClosed) return;
+    if (_currentUserId != userId) {
+      _offlineRetryTimer?.cancel();
+      _offlineRetryTimer = null;
+      _currentUserId = userId;
+    }
+    if (_loading) return;
+    _loading = true;
+    if (!silent) emit(const DemandesServiceLoading());
     try {
       final snapshot = await _repository.getDemandesForUser(userId);
+      if (isClosed || _currentUserId != userId) return;
       emit(
         DemandesServiceLoaded(snapshot.demandes, isOffline: snapshot.isOffline),
       );
+      if (snapshot.isOffline) {
+        _startOfflineRetry(userId);
+      } else {
+        _offlineRetryTimer?.cancel();
+        _offlineRetryTimer = null;
+      }
     } catch (e) {
-      emit(DemandesServiceError('Erreur chargement des demandes: $e'));
+      if (!isClosed && _currentUserId == userId) {
+        emit(DemandesServiceError('Erreur chargement des demandes: $e'));
+      }
+    } finally {
+      _loading = false;
+      final currentUserId = _currentUserId;
+      if (!isClosed && currentUserId != null && currentUserId != userId) {
+        unawaited(loadDemandes(currentUserId, silent: true));
+      }
     }
+  }
+
+  void _startOfflineRetry(String userId) {
+    if (_offlineRetryTimer != null) return;
+    _offlineRetryTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (isClosed || _currentUserId != userId) {
+        _offlineRetryTimer?.cancel();
+        _offlineRetryTimer = null;
+        return;
+      }
+      unawaited(loadDemandes(userId, silent: true));
+    });
   }
 
   Future<bool> sendDemande({
@@ -80,7 +120,7 @@ class DemandesServiceCubit extends Cubit<DemandesServiceState> {
     String userId,
   ) async {
     try {
-      await _repository.changeStatut(demandeId, statut);
+      await _repository.changeStatut(demandeId, statut, userId);
       await loadDemandes(userId);
     } catch (e) {
       emit(DemandesServiceError('Erreur de mise à jour du statut: $e'));
@@ -94,5 +134,11 @@ class DemandesServiceCubit extends Cubit<DemandesServiceState> {
     } catch (e) {
       emit(DemandesServiceError('Erreur de confirmation de mission: $e'));
     }
+  }
+
+  @override
+  Future<void> close() async {
+    _offlineRetryTimer?.cancel();
+    await super.close();
   }
 }

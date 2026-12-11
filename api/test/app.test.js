@@ -257,6 +257,50 @@ test('marking a request complete queues a notification for the requester', async
     params[2] === 'termine'));
 });
 
+test('refusing an in-progress request removes it from active status', async () => {
+  const statements = [];
+  const client = {
+    async query(sql, params = []) {
+      const statement = sql.replace(/\s+/g, ' ').trim();
+      statements.push({ statement, params });
+      if (statement.startsWith('SELECT d.id, d.prestataireid')) {
+        return {
+          rows: [{
+            id: 'demand-id',
+            prestataireid: 'provider-id',
+            demandeurid: 'requester-id',
+            message: 'Please contact me',
+            statut: 'acceptee',
+            serviceid: 'service-id',
+            servicetitre: 'Plumbing',
+          }],
+        };
+      }
+      return { rows: [] };
+    },
+    release() {},
+  };
+
+  await withDatabaseClient(client, async () => {
+    const response = await fetch(
+      `${baseUrl}/api/demandes/demand-id/status`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${createAccessToken('provider-id')}`,
+        },
+        body: JSON.stringify({ statut: 'refusee' }),
+      },
+    );
+    assert.equal(response.status, 200);
+  });
+
+  assert.ok(statements.some(({ statement, params }) =>
+    statement.startsWith('UPDATE public.demandes_service') &&
+    params[0] === 'refusee'));
+});
+
 test('confirming a completed mission queues a notification for the provider', async () => {
   const statements = [];
   const client = {

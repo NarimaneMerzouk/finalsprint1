@@ -675,8 +675,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noRequestsHereYet => 'لا توجد أي طلبات هنا حالياً.';
 
   @override
-  String get offlineRequestsReadOnly =>
-      'أنت غير متصل. يتم عرض آخر الطلبات التي تمت مزامنتها. يلزم الاتصال لقبول الطلب أو رفضه.';
+  String get offlineRequestsSavedLocally =>
+      'أنت غير متصل. يتم حفظ الطلبات وتغييرات الحالة محلياً ومزامنتها تلقائياً عند عودة الاتصال.';
 
   @override
   String get problemWithRequest => 'هل لديك مشكلة مع أحد الطلبات؟';
